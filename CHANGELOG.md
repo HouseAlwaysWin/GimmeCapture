@@ -61,6 +61,12 @@
 - **A capture screen that stops answering gets out of the way.** Should the app hang all the same, the capture screen is
   taken off the monitors after 5 seconds, or about 1 after you press Esc, and the mouse works again. An Esc pressed while
   the app was slow is no longer lost either.
+- **F1 and F3 no longer lock up a recording.** Pressed while recording, they switched the capture screen to screenshot or
+  translation mode with the recording running on behind it. Nothing in those modes stops a recording and Esc does nothing
+  during one, so the app looked hung until it was quit from the tray. The mode now stays from the press that starts a
+  recording until it is finished, and F1 and F3 go to the app being recorded.
+- **The text copy hotkey no longer ends a recording.** Pressed while recording, it read the text in the region and then
+  closed the capture screen, which stopped the recording. It now does nothing until the recording is over.
 - **Reset Defaults asks first.** One click on the button beside Video Editing reset the settings, and nothing undoes
   that: the hotkeys, Run On Startup, Use less memory and the AI Resources Path among them. It now asks, and No leaves
   every setting as it was.

@@ -30,6 +30,8 @@
     <Compile Remove="RecordingAvSyncTests.cs" />
     <Compile Remove="RecordingDesktopDuplicationProbeTests.cs" />
     <Compile Remove="GlobalHotkeyHookLatencyTests.cs" />
+    <!-- Routes keys as the overlay's keyboard hook does, which reads the modifier keys through user32. -->
+    <Compile Remove="OverlayRecordingKeysTests.cs" />
     <!-- Records with gdigrab and Windows Graphics Capture, and shows WinForms windows to record. -->
     <Compile Remove="LibavRecordingSessionTests.cs" />
     <!-- Records a corner of the desktop with gdigrab. -->

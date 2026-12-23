@@ -219,6 +219,9 @@ restores unlocked with `--force-evaluate`. On `claude/**` pushes only, it commit
   lets every key that routing cannot act on straight through, and the rest wait for the UI thread through
   `TimedUiRoute` (100 ms, 50 ms more once it has started). Teach the routing a new key and the filter must list it,
   or the key stops working while the overlay is open; `SnipOverlayKeyFilterTests` pin the defaults.
+- Hotkeys run their commands with `Execute()`, and a `ReactiveCommand` checks its `canExecute` only for a bound button
+  or key binding, never there. What must not happen (switching the mode while recording, say) is checked in the command's
+  own body, as `SnipWindowViewModel.CanSwitchMode` is.
 
 ### Media / FFmpeg
 - Recording is split across `RecordingService.*` partials and `NativeFFmpeg/`

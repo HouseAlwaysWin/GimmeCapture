@@ -692,6 +692,12 @@ public partial class SnipWindow : Window
             return true;
         }
 
+        // The mode keys do nothing during a recording, so the app being recorded gets them.
+        if (!_viewModel.CanSwitchMode)
+        {
+            return false;
+        }
+
         if (MatchesUnfocusedCaptureHotkey(_viewModel.SwitchToSnipHotkey, isMatch))
         {
             Avalonia.Threading.Dispatcher.UIThread.Post(

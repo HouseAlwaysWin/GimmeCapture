@@ -20,7 +20,8 @@ public partial class SnipWindowViewModel
 
     private async Task ExecuteTextCopyAsync()
     {
-        if (_quickOcrService == null || _settings == null
+        // Its end closes the overlay, and that would end a recording: the text copy hotkey reaches this during one too.
+        if (_quickOcrService == null || _settings == null || !CanSwitchMode
             || SelectionRect.Width <= 0 || SelectionRect.Height <= 0)
         {
             return;

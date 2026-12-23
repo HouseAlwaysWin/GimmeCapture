@@ -110,6 +110,31 @@ public partial class SnipWindowViewModel
     public bool IsTranslationMode => CurrentMode == SnipMode.Translation;
     public bool IsScreenshotMode => CurrentMode == SnipMode.Screenshot;
 
+    /// <summary>
+    /// Whether the user may change the overlay's mode now: not from the press that starts a recording, its countdown
+    /// included, until that recording is finished. Only Record mode's keys and buttons stop one, and Esc does nothing
+    /// during one: F3 pressed while recording left translation mode over the whole screen, and the app looked hung. A
+    /// command's <c>canExecute</c> does not see to this, as the keys run their commands with <c>Execute()</c>, which never
+    /// asks it.
+    /// </summary>
+    internal bool CanSwitchMode =>
+        RecState == RecordingState.Idle && !_recordStartInFlight && !IsRecordingFinalizing;
+
+    private void SwitchMode(SnipMode mode)
+    {
+        if (!CanSwitchMode)
+        {
+            return;
+        }
+
+        if (mode == SnipMode.Translation)
+        {
+            EnterTranslationMode();
+            return;
+        }
+
+        CurrentMode = mode;
+    }
 
     private void SetCurrentMode(SnipMode value)
     {
@@ -472,7 +497,7 @@ public partial class SnipWindowViewModel
 
     private bool TryHandleModeSwitchHotkey(string pressedHotkey)
     {
-        if (string.IsNullOrWhiteSpace(pressedHotkey) || _settings == null || RecState != RecordingState.Idle)
+        if (string.IsNullOrWhiteSpace(pressedHotkey) || _settings == null || !CanSwitchMode)
             return false;
 
         switch (CurrentMode)
@@ -586,21 +611,15 @@ public partial class SnipWindowViewModel
         CloseCommand = CreateCommand(Close, nameof(CloseCommand), canExecuteHotkeys);
         DismissOrCloseCommand = CreateCommand(DismissOrClose, nameof(DismissOrCloseCommand), canExecuteHotkeys);
 
-        ToggleModeCommand = CreateCommand(() =>
-        {
-            if (RecState == RecordingState.Idle) 
-            {
-                CurrentMode = CurrentMode == SnipMode.Recording ? SnipMode.Screenshot : SnipMode.Recording;
-            }
-        }, nameof(ToggleModeCommand), canExecuteHotkeys);
+        ToggleModeCommand = CreateCommand(
+            () => SwitchMode(CurrentMode == SnipMode.Recording ? SnipMode.Screenshot : SnipMode.Recording),
+            nameof(ToggleModeCommand),
+            canExecuteHotkeys);
 
-        SetCaptureModeCommand = CreateCommand<bool>(isRecord =>
-        {
-            if (RecState == RecordingState.Idle)
-            {
-                CurrentMode = isRecord ? SnipMode.Recording : SnipMode.Screenshot;
-            }
-        }, nameof(SetCaptureModeCommand), canExecuteHotkeys);
+        SetCaptureModeCommand = CreateCommand<bool>(
+            isRecord => SwitchMode(isRecord ? SnipMode.Recording : SnipMode.Screenshot),
+            nameof(SetCaptureModeCommand),
+            canExecuteHotkeys);
 
         StartRecordingCommand = CreateAsyncCommand(StartRecording, nameof(StartRecordingCommand));
 
@@ -612,25 +631,12 @@ public partial class SnipWindowViewModel
         StopRecordingCommand = CreateAsyncCommand(StopRecording, nameof(StopRecordingCommand));
         CopyRecordingCommand = CreateAsyncCommand(CopyRecording, nameof(CopyRecordingCommand));
 
-        HandleScreenshotModeHotkeyCommand = CreateCommand(() =>
-        {
-            if (RecState == RecordingState.Idle) 
-            {
-                CurrentMode = SnipMode.Screenshot;
-            }
-        }, nameof(HandleScreenshotModeHotkeyCommand), canExecuteHotkeys);
+        HandleScreenshotModeHotkeyCommand = CreateCommand(
+            () => SwitchMode(SnipMode.Screenshot), nameof(HandleScreenshotModeHotkeyCommand), canExecuteHotkeys);
 
-        HandleRecordingModeHotkeyCommand = CreateCommand(() =>
-        { 
-            if (RecState == RecordingState.Idle) 
-            {
-                // USER REQUEST: F2 always switches/sets Record Mode, never auto-starts recording
-                if (CurrentMode != SnipMode.Recording)
-                {
-                    CurrentMode = SnipMode.Recording;
-                }
-            }
-        }, nameof(HandleRecordingModeHotkeyCommand), canExecuteHotkeys);
+        // USER REQUEST: F2 always switches/sets Record Mode, never auto-starts recording
+        HandleRecordingModeHotkeyCommand = CreateCommand(
+            () => SwitchMode(SnipMode.Recording), nameof(HandleRecordingModeHotkeyCommand), canExecuteHotkeys);
 
         ToggleSelectionModeCommand = CreateCommand(() =>
         {
@@ -659,13 +665,13 @@ public partial class SnipWindowViewModel
         SetTranslationModeCommand = CreateCommand(ToggleTranslationMode, nameof(SetTranslationModeCommand), canExecuteHotkeys);
 
         var canSwitchToSnip = CreateCanSwitchToMode(SnipMode.Screenshot);
-        SwitchToSnipCommand = CreateCommand(() => { CurrentMode = SnipMode.Screenshot; }, nameof(SwitchToSnipCommand), canSwitchToSnip);
+        SwitchToSnipCommand = CreateCommand(() => SwitchMode(SnipMode.Screenshot), nameof(SwitchToSnipCommand), canSwitchToSnip);
 
         var canSwitchToRecord = CreateCanSwitchToMode(SnipMode.Recording);
-        SwitchToRecordCommand = CreateCommand(() => { CurrentMode = SnipMode.Recording; }, nameof(SwitchToRecordCommand), canSwitchToRecord);
+        SwitchToRecordCommand = CreateCommand(() => SwitchMode(SnipMode.Recording), nameof(SwitchToRecordCommand), canSwitchToRecord);
 
         var canSwitchToTranslate = CreateCanSwitchToMode(SnipMode.Translation);
-        SwitchToTranslateCommand = CreateCommand(EnterTranslationMode, nameof(SwitchToTranslateCommand), canSwitchToTranslate);
+        SwitchToTranslateCommand = CreateCommand(() => SwitchMode(SnipMode.Translation), nameof(SwitchToTranslateCommand), canSwitchToTranslate);
 
         var canRemoveBackground = this.WhenAnyValue(
             x => x.CurrentMode, 
@@ -808,22 +814,9 @@ public partial class SnipWindowViewModel
         PinCommand?.Execute().SubscribeLoggingErrors();
     }
 
-    private void ToggleTranslationMode()
-    {
-        if (RecState != RecordingState.Idle)
-        {
-            return;
-        }
-
-        if (CurrentMode == SnipMode.Translation)
-        {
-            // 已在翻譯模式，點擊則切換回截圖模式
-            CurrentMode = SnipMode.Screenshot;
-            return;
-        }
-
-        EnterTranslationMode();
-    }
+    // 已在翻譯模式，點擊則切換回截圖模式
+    private void ToggleTranslationMode() =>
+        SwitchMode(CurrentMode == SnipMode.Translation ? SnipMode.Screenshot : SnipMode.Translation);
 
     private void EnterTranslationMode()
     {
