@@ -1,0 +1,81 @@
+# Builds the FFmpeg the app bundles, by hand and only when it has to change. The archives it leaves as artifacts go into
+# a deps-ffmpeg-* prerelease, which scripts/ensure-ffmpeg-libs.ps1 and its Linux twin download by hash.
+#
+# It is BtbN's GPL shared build, from BtbN's own scripts and images, without DVD support: libdvdread and libdvdnav bring
+# in libdvdcss, which decrypts DVDs. The app has no use for them, and a store's review, or the law in some countries, may
+# object to shipping it. BtbN publishes no build without it.
+#
+# Everything is pinned, so running this again gives the same FFmpeg. To move on, take a newer FFMPEG_TAG; for another
+# branch, also the images of that branch (ghcr.io/btbn/ffmpeg-builds/<target>-gpl-shared-<branch>) and the BTBN_COMMIT
+# they were built from, as each addin's image stops being rebuilt when BtbN drops the branch.
+name: FFmpeg
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FFMPEG_TAG: n8.1.4
+  # The commit that built the images below on 2026-10-31. scripts/collect-licenses.py reads the libraries' revisions
+  # from it, so its BTBN has to name the same one.
+  BTBN_COMMIT: 5ece62897c650b863c1ddda7b6964845344aef2d
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        include:
+          - target: win64
+            image: sha256:6add4db89e22f180dca32de59d92ebc3846113d5bccff5d25167fe6675b5b817
+          - target: linux64
+            image: sha256:f6664dadf9edc18c10d874d19f8a6c5c4c579fc00f9295dd026fce0208843c33
+    steps:
+      - name: Get BtbN's build scripts
+        run: |
+          git init -q btbn && cd btbn
+          git fetch -q --depth=1 https://github.com/FFmpeg-Builds/FFmpeg-Builds.git "$BTBN_COMMIT"
+          git checkout -q FETCH_HEAD
+          # The image's configure line enables both; the last word on an option wins.
+          sed -i 's/--extra-version=/--disable-libdvdread --disable-libdvdnav --extra-version=/' build.sh
+          grep -c -- '--disable-libdvdread --disable-libdvdnav' build.sh
+          ./util/free_disk_space.sh
+
+      - name: Get the build image
+        env:
+          IMAGE: ghcr.io/btbn/ffmpeg-builds/${{ matrix.target }}-gpl-shared-8.1
+          DIGEST: ${{ matrix.image }}
+        run: |
+          docker pull -q "$IMAGE@$DIGEST"
+          docker tag "$IMAGE@$DIGEST" "$IMAGE:latest" # the name build.sh runs
+
+      - name: Build
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          cd btbn
+          # build.sh names the image after the repository it runs in.
+          GITHUB_REPOSITORY=BtbN/FFmpeg-Builds GIT_BRANCH_OVERRIDE="$FFMPEG_TAG" ./build.sh "$TARGET" gpl-shared 8.1 > ../build.log 2>&1 || { tail -80 ../build.log; exit 1; }
+          ls -la artifacts
+
+      - name: Check that DVD support is gone
+        run: |
+          mkdir out && cd out
+          case "$(ls ../btbn/artifacts/ffmpeg-*)" in
+            *.zip) unzip -q ../btbn/artifacts/ffmpeg-*.zip ;;
+            *) tar -xf ../btbn/artifacts/ffmpeg-*.tar.xz ;;
+          esac
+          if grep -rlaE 'dvdcss_|DVDCSS_METHOD|DVDOpen|dvdnav_open' --include='*.dll' --include='*.so*' --include='ff*' .; then
+            echo "DVD libraries are still linked in." >&2
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-${{ matrix.target }}
+          path: btbn/artifacts/ffmpeg-*
+          if-no-files-found: error
+          retention-days: 7
