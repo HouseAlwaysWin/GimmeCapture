@@ -217,7 +217,7 @@
   "CopyHotkey": "コピーしてキャプチャ:",
   "PinHotkey": "ピン留めしてキャプチャ:",
   "TranslateHotkey": "翻訳ホットキー (Translate):",
-  "HotkeysActive": "* グローバルリスナー有効 (Kitsune Mode Ready)",
+  "HotkeysActive": "* グローバルリスナー有効",
   "StartCapture": "キャプチャ開始",
   "ScrollingCapture": "スクロールキャプチャ",
   "ScrollingHintText": "赤枠内でスクロール · F6 完了 · Esc 取消",

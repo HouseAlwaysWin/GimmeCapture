@@ -9,7 +9,7 @@
         x:Class="GimmeCapture.Views.Main.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="GimmeCapture!!"
-        Icon="avares://GimmeCapture/Assets/kitsune_icon_256.png"
+        Icon="avares://GimmeCapture/Assets/app.ico"
         Background="{DynamicResource GothicBlackBrush}"
         FontFamily="{Binding CurrentFontFamily, Source={x:Static services:LocalizationService.Instance}}"
         xmlns:c="using:GimmeCapture.Views.Controls"
@@ -60,7 +60,7 @@
         <!-- Title drag area only (caption buttons are a sibling overlay so resize strips never steal clicks) -->
         <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Background="Transparent" Height="36"
               PointerPressed="TitleBar_PointerPressed">
-            <Image Source="avares://GimmeCapture/Assets/kitsune_icon_64.png" Width="18" Height="18" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <Image Source="avares://GimmeCapture/Assets/app_icon_64.png" Width="18" Height="18" Margin="12,0,0,0" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="1" Text="GimmeCapture!!"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        FontWeight="SemiBold" FontSize="13" Foreground="White" LetterSpacing="1"/>

@@ -65,6 +65,13 @@
   that: the hotkeys, Run On Startup, Use less memory and the AI Resources Path among them. It now asks, and No leaves
   every setting as it was.
 
+### 🖼️ Interface
+
+- **A new icon.** The corners of a capture around a rose-window lens, in the app's red and black. It comes in every size
+  Windows asks for, drawn simpler where it is small, so it stays sharp in the tray and the taskbar.
+- **Plainer wording in the tray and the settings.** The tray icon's tooltip is just the app's name, and the hotkey
+  status says only that the hotkeys are on.
+
 ## v0.75.0 - 2026-11-09
 
 ### ⚡ Performance

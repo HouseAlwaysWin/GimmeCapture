@@ -76,7 +76,7 @@ src/GimmeCapture/
     Platforms/Avalonia/        # Avalonia-backed UI services (window mgr, theme…)
     Interop/                   # Win32Helpers
   Converters/                  # Avalonia value converters
-  Styles/                      # GimmeTheme.axaml (red/black BABYMETAL aesthetic)
+  Styles/                      # GimmeTheme.axaml (red/black, gothic)
   Assets/                      # fonts, icons, Localization/ JSON
   ffmpeg-lib/                  # native FFmpeg DLLs (populated by script, gitignored)
 src/GimmeCapture.Fonts/        # the CJK fonts (Noto Serif TC/JP) as an assembly's resources and nothing else: loaded
@@ -89,7 +89,8 @@ tests/
   GimmeCapture.Benchmarks/     # BenchmarkDotNet
 docs/                          # architecture roadmap, refactor plan, release catalog
 scripts/                       # verify.ps1, check-localization.ps1, ensure-ffmpeg-libs.ps1,
-                               # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1
+                               # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1,
+                               # draw-app-icon.py (writes the app's icon files)
 .github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml
 .github/dependabot.yml         # weekly GitHub Actions version bumps (not NuGet: see the file)
 release.ps1 / release.bat      # release automation (main branch only)

@@ -49,14 +49,14 @@ public sealed class TrayController
         try
         {
             var loc = LocalizationService.Instance;
-            var assets = Avalonia.Platform.AssetLoader.Open(new Uri("avares://GimmeCapture/Assets/kitsune_icon_64.png"));
+            var assets = Avalonia.Platform.AssetLoader.Open(new Uri("avares://GimmeCapture/Assets/app_icon_64.png"));
             var icon = new WindowIcon(assets);
             StartupTrace.AfterHotkeys("icon");
 
             var trayIcon = new TrayIcon
             {
                 Icon = icon,
-                ToolTipText = "GimmeCapture (Kitsune Mode)"
+                ToolTipText = "GimmeCapture"
             };
             StartupTrace.AfterHotkeys("trayIcon");
 

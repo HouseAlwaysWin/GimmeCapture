@@ -86,7 +86,7 @@
     
     <Grid Name="RootGrid" Background="Transparent" ClipToBounds="False">
 
-        <!-- BABYMETAL Style Border (Wraps IMAGE ONLY); the decorator draws its glow around it. -->
+        <!-- Border (Wraps IMAGE ONLY); the decorator draws its glow around it. -->
         <ctl:GlowDecorator x:Name="MainGlow"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Top"

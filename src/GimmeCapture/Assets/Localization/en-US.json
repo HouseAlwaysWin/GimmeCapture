@@ -217,7 +217,7 @@
   "CopyHotkey": "Snip & Copy:",
   "PinHotkey": "Snip & Pin:",
   "TranslateHotkey": "Translate Hotkey:",
-  "HotkeysActive": "* Global Listener Active (Kitsune Mode Ready)",
+  "HotkeysActive": "* Global Listener Active",
   "StartCapture": "Start Capture (Snip)",
   "ScrollingCapture": "Scrolling Capture",
   "ScrollingHintText": "Scroll inside the red frame · F6 finish · Esc cancel",

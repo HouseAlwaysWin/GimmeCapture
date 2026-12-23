@@ -91,7 +91,7 @@
     
     <Grid Name="RootGrid" Background="Transparent" ClipToBounds="False">
 
-        <!-- BABYMETAL Style Border (Wraps VIDEO ONLY); the decorator draws its glow around it. -->
+        <!-- Border (Wraps VIDEO ONLY); the decorator draws its glow around it. -->
         <controls:GlowDecorator x:Name="MainGlow"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Top"

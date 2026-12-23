@@ -5,7 +5,7 @@
         x:Class="GimmeCapture.Views.Main.CompressWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{Binding [CompressWindowTitle], Source={x:Static services:LocalizationService.Instance}}"
-        Icon="avares://GimmeCapture/Assets/kitsune_icon_256.png"
+        Icon="avares://GimmeCapture/Assets/app.ico"
         Width="1180" Height="760"
         MinWidth="1040" MinHeight="560"
         Background="#101010"

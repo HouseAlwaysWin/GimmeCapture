@@ -18,8 +18,6 @@ running on **Windows** and **Linux (X11)**. It combines fast snipping, screen re
 OCR-assisted translation, floating pin windows, in-process video compression, and local AI tools
 (OCR, background removal, smart selection, translation) in one app.
 
-The project name is a tribute to **BABYMETAL** and the song **["Gimme chocolate!!"](https://www.youtube.com/watch?v=WIKqgE4BwAY)**. The visual style follows that same bold, high-contrast energy.
-
 ## Highlights
 
 - **Snip mode**: Capture a region quickly, then copy, save, annotate, or pin it — right-click menus, dropdowns

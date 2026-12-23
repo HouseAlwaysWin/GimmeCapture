@@ -63,7 +63,7 @@
                 <Border BorderThickness="2" BorderBrush="{DynamicResource ThemeAccentBrush}" Margin="-3" CornerRadius="3"/>
             </FocusAdornerTemplate>
 
-            <!-- Official Style Gothic Metal Button (Octagonal/Clipped Corners) -->
+            <!-- Gothic Metal Button (Octagonal/Clipped Corners) -->
             <ControlTheme x:Key="GothicMetalButton" TargetType="Button">
                 <Setter Property="FocusAdorner" Value="{StaticResource GimmeFocusAdorner}"/>
                 <Setter Property="Background" Value="Black"/>
@@ -720,7 +720,7 @@
         </Style>
     </Style>
 
-    <!-- CheckBox Babymetal Style -->
+    <!-- CheckBox -->
     <Style Selector="CheckBox">
         <Setter Property="Foreground" Value="White"/>
         <Setter Property="Padding" Value="8,0,0,0"/>
@@ -764,7 +764,7 @@
         </Style>
     </Style>
 
-    <!-- ComboBox Babymetal Style -->
+    <!-- ComboBox -->
     <Style Selector="ComboBox">
         <Setter Property="Background" Value="#1E1E1E"/>
         <Setter Property="BorderBrush" Value="#333333"/>
@@ -824,7 +824,7 @@
         </Style>
     </Style>
 
-    <!-- TextBox Babymetal Style -->
+    <!-- TextBox -->
     <Style Selector="TextBox">
         <Setter Property="Background" Value="#1A1A1A"/>
         <Setter Property="BorderBrush" Value="#333333"/>
