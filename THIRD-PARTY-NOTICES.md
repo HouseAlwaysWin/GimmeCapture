@@ -5,6 +5,17 @@ GimmeCapture (the "Program") is licensed under the **GNU General Public License,
 listed below. The GPL applies to the Program as a whole; each component remains under its own
 license, all of which are compatible with GPLv3.
 
+The full text of every license is in the [`licenses`](licenses) folder, which every release carries beside the app and the
+**Licenses** button on the About tab opens. The files there are written by
+[`scripts/collect-licenses.py`](scripts/collect-licenses.py) from each component's own sources:
+
+| File | Holds |
+|---|---|
+| `GimmeCapture.txt` | The GPLv3, GimmeCapture's own license ([LICENSE](LICENSE)) |
+| `ffmpeg.txt` | FFmpeg and every library linked into its build, each with the revision it was built from |
+| `packages.txt` | .NET and the NuGet packages |
+| `fonts.txt` | The fonts |
+
 ## Why GimmeCapture is GPL
 
 GimmeCapture bundles and links against **FFmpeg** compiled with `--enable-gpl`, which includes
@@ -34,15 +45,16 @@ prerelease and pinned by URL and SHA-256 in
 
 The complete corresponding source for FFmpeg, x264, and x265 is freely available from the
 upstream projects linked above: FFmpeg's own source is its `n8.1.3` release tag, and the build
-scripts that pin the source revision of every library bundled into this build are in
-https://github.com/BtbN/FFmpeg-Builds as of 2026-09-22. No GPL component is modified by this
-project; the unmodified shared libraries are redistributed as built by BtbN.
+scripts that pin the source revision of every library bundled into this build are at
+https://github.com/BtbN/FFmpeg-Builds/tree/3e6685eda92f9288c15ac320139622dcedca09a4.
+`licenses/ffmpeg.txt` lists each library with its repository and that revision. No GPL component is modified by
+this project; the unmodified shared libraries are redistributed as built by BtbN.
 
 ## Managed FFmpeg bindings
 
 | Component | License | Source |
 |---|---|---|
-| **FFmpeg.AutoGen** (P/Invoke bindings) | LGPL-3.0 | https://github.com/Ruslan-B/FFmpeg.AutoGen |
+| **FFmpeg.AutoGen** (P/Invoke bindings) | MIT | https://github.com/Ruslan-B/FFmpeg.AutoGen |
 
 ## Permissively licensed dependencies (GPLv3-compatible)
 
@@ -72,5 +84,14 @@ GPLv3:
 ## AI models
 
 Local AI features (OCR, background removal, smart selection, translation) use models that are
-**downloaded on demand** from the Modules tab and are **not** bundled with the Program. Each model
-is subject to its own license as presented at download time.
+**downloaded on demand** from the Modules tab and are **not** bundled with the Program. Each model is under its own
+license, which the Modules tab names and links to:
+
+| Model | Used for | License |
+|---|---|---|
+| U2Net | Background removal | [Apache-2.0](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE) |
+| SAM 2 | Smart selection | [Apache-2.0](https://github.com/facebookresearch/sam2/blob/main/LICENSE) |
+| PaddleOCR (as converted by RapidOCR) | Text recognition | [Apache-2.0](https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE) |
+| Gemma 3, TranslateGemma | Translation | [Gemma Terms of Use](https://ai.google.dev/gemma/terms), which the app asks you to agree to before the download |
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.

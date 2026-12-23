@@ -1,4 +1,5 @@
 using GimmeCapture.Services.Abstractions;
+using GimmeCapture.Services.Core.AI;
 using GimmeCapture.ViewModels.Main;
 
 namespace GimmeCapture.Tests.ViewModels;
@@ -46,12 +47,25 @@ public sealed class ModuleItemTests
         Assert.Equal("[Pending]", ocr.StatusText);
     }
 
-    // Marks every string with its key, except the one the count is formatted into, which is the app's English.
+    [Fact]
+    public void AModule_NamesTheLicenceOfItsModels()
+    {
+        var ocr = new MainWindowViewModel.ModuleItem("PaddleOCR v5", "ModuleOCRDescription", Strings())
+        {
+            License = new AIModelLicense("Apache License 2.0", "https://example.test/licence")
+        };
+        ocr.UpdateDescription(); // as the Modules tab does once it has set a card up
+
+        Assert.Equal("License: Apache License 2.0", ocr.LicenseText);
+    }
+
+    // Marks every string with its key, except the two something is formatted into, which are the app's English.
     private static ILocalizationService Strings()
     {
         var localization = new Mock<ILocalizationService>();
         localization.Setup(l => l[It.IsAny<string>()]).Returns((string key) => $"[{key}]");
         localization.Setup(l => l["ModulePartlyInstalled"]).Returns("Installed {0}/{1}");
+        localization.Setup(l => l["ModuleLicense"]).Returns("License: {0}");
         return localization.Object;
     }
 }

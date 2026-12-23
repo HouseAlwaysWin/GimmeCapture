@@ -325,18 +325,6 @@ public partial class MainWindowViewModel
 
     private void OpenProjectUrl()
     {
-        try
-        {
-            var url = "https://github.com/HouseAlwaysWin/GimmeCapture";
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-            {
-                FileName = url,
-                UseShellExecute = true
-            });
-        }
-        catch (Exception ex)
-        {
-            AppLog.Warning("About.OpenProjectUrl", ex);
-        }
+        AppLicenses.OpenInShell("https://github.com/HouseAlwaysWin/GimmeCapture", "About.OpenProjectUrl");
     }
 }

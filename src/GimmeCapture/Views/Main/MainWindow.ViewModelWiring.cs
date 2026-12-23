@@ -71,6 +71,8 @@ public partial class MainWindow
                 return result == ConfirmationResult.Yes;
             };
 
+            vm.AgreeToTermsAction = (title, message, url) => ConfirmationDialog.ShowTerms(this, title, message, url);
+
             vm.ConfirmResetToDefaultAction = async () =>
             {
                 var result = await ConfirmationDialog.ShowConfirmation(
@@ -129,6 +131,7 @@ public partial class MainWindow
         vm.PickGgufFileAction = null;
         vm.ConfirmAction = null;
         vm.ConfirmYesNoAction = null;
+        vm.AgreeToTermsAction = null;
         vm.ConfirmResetToDefaultAction = null;
         vm.UseWindowlessHandlers();
         vm.ShowUpdateDialogAction = null;

@@ -133,7 +133,8 @@ if (-not $SkipPublish) {
 
     # The Windows release is a folder: the exe is only .NET's host, and the app and FFmpeg sit beside it, with the
     # launcher the Run key starts at sign-in (src/GimmeCapture.Launcher).
-    foreach ($expected in @("GimmeCapture.exe", "GimmeCapture.dll", "ffmpeg-lib", "GimmeCapture.Launcher.exe")) {
+    foreach ($expected in @("GimmeCapture.exe", "GimmeCapture.dll", "ffmpeg-lib", "GimmeCapture.Launcher.exe",
+            "licenses\GimmeCapture.txt", "licenses\THIRD-PARTY-NOTICES.txt", "licenses\ffmpeg.txt", "licenses\packages.txt", "licenses\fonts.txt")) {
         if (-not (Test-Path -LiteralPath (Join-Path $publish $expected))) {
             throw "Publish smoke test did not produce $expected."
         }

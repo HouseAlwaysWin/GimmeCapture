@@ -74,6 +74,7 @@ public partial class MainWindowViewModel
         RefreshReleaseCatalogCommand = ReactiveCommand.CreateFromTask(() => LoadAvailableReleasesAsync(true));
         InstallSelectedReleaseCommand = ReactiveCommand.CreateFromTask(InstallSelectedReleaseAsync);
         CopyDiagnosticsCommand = ReactiveCommand.CreateFromTask(CopyDiagnosticsAsync);
+        OpenLicensesCommand = ReactiveCommand.Create(AppLicenses.Open);
         // Through the property, when pressed: named here, the update service, and the shared HTTP client with it, was
         // built as the view model was, at every start (SubscribeToUpdateDownloadState).
         CancelUpdateDownloadCommand = ReactiveCommand.Create(() => UpdateService.CancelDownload());

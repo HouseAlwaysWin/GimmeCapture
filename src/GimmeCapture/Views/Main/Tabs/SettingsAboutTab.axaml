@@ -106,7 +106,7 @@
                 </StackPanel>
             </Border>
 
-            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center" Margin="0,8,0,0">
+            <WrapPanel ItemSpacing="10" LineSpacing="10" ItemsAlignment="Center" HorizontalAlignment="Center" Margin="0,8,0,0">
                 <Button Content="{Binding [GitHubProject], Source={x:Static services:LocalizationService.Instance}}"
                         Theme="{StaticResource GothicMetalButton}"
                         Command="{Binding OpenProjectCommand}"/>
@@ -116,7 +116,16 @@
                 <Button Content="{Binding [CopyDiagnostics], Source={x:Static services:LocalizationService.Instance}}"
                         Theme="{StaticResource GothicMetalButton}"
                         Command="{Binding CopyDiagnosticsCommand}"/>
-            </StackPanel>
+                <Button Content="{Binding [OpenLicenses], Source={x:Static services:LocalizationService.Instance}}"
+                        Theme="{StaticResource GothicMetalButton}"
+                        Command="{Binding OpenLicensesCommand}"/>
+            </WrapPanel>
+
+            <TextBlock Text="{Binding [LicenseNotice], Source={x:Static services:LocalizationService.Instance}}"
+                       TextWrapping="Wrap"
+                       TextAlignment="Center"
+                       FontSize="11"
+                       Opacity="0.7"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

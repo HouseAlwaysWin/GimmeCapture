@@ -76,6 +76,7 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs 
 ; installer's list. Remove the app's own files as well; the AI folder of downloaded models stays, as before.
 Type: files; Name: "{app}\*.dll"
 Type: filesandordirs; Name: "{app}\ffmpeg-lib"
+Type: filesandordirs; Name: "{app}\licenses"
 Type: filesandordirs; Name: "{app}\runtimes"
 Type: filesandordirs; Name: "{app}\ja"
 Type: filesandordirs; Name: "{app}\zh-Hans"

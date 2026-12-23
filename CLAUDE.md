@@ -87,10 +87,11 @@ src/GimmeCapture.Launcher/     # sign-in launcher (net48 WinExe): the Run key st
 tests/
   GimmeCapture.Tests/          # xUnit unit tests
   GimmeCapture.Benchmarks/     # BenchmarkDotNet
+licenses/                      # the licence texts every release carries (written by scripts/collect-licenses.py)
 docs/                          # architecture roadmap, refactor plan, release catalog
 scripts/                       # verify.ps1, check-localization.ps1, ensure-ffmpeg-libs.ps1,
                                # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1,
-                               # draw-app-icon.py (writes the app's icon files)
+                               # draw-app-icon.py (writes the app's icon files), collect-licenses.py (writes licenses/)
 .github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml
 .github/dependabot.yml         # weekly GitHub Actions version bumps (not NuGet: see the file)
 release.ps1 / release.bat      # release automation (main branch only)
@@ -120,7 +121,11 @@ That script and its Linux twin `ensure-ffmpeg-libs-linux.sh` pin **one exact FFm
 `deps-ffmpeg-n8.1-20260922` prerelease — a byte-identical mirror of BtbN's build, because
 BtbN's own `latest` asset keeps changing and its dated builds get deleted. To move FFmpeg,
 mirror the new build as another prerelease the same way, then update the URL and hash in
-**both** scripts together with the exact version in `THIRD-PARTY-NOTICES.md`.
+**both** scripts together with the exact version in `THIRD-PARTY-NOTICES.md`, and rewrite its licence texts
+(`FFMPEG_*` and `BTBN` in `scripts/collect-licenses.py`, then `python scripts/collect-licenses.py ffmpeg`).
+
+`licenses/*.txt` go into every release and are generated: after a `PackageReference` change, run
+`python scripts/collect-licenses.py packages`. `LicenseFilesTests` fail when either file is out of date.
 
 Common commands:
 

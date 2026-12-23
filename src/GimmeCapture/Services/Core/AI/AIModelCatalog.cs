@@ -33,6 +33,10 @@ public readonly record struct OcrModelPackage(
     ArtifactDescriptor Recognition,
     ArtifactDescriptor Dictionary);
 
+/// <summary>The licence a module's models are under, and where it can be read.</summary>
+/// <param name="AskFirst">Whether using the models takes agreeing to it, so the app asks before the download.</param>
+public readonly record struct AIModelLicense(string Name, string Url, bool AskFirst = false);
+
 public sealed class AIModelCatalog
 {
     public const string DefaultLlamaModelId = "translategemma-4b-it";
@@ -68,6 +72,21 @@ public sealed class AIModelCatalog
         DeprecatedPreset("qwen2.5-3b-instruct-q4", "Qwen2.5 3B Instruct (Q4)"),
         DeprecatedPreset("gemma-3-1b-it-q4", "Gemma 3 1B IT (Q4)"),
         DeprecatedPreset("llama-3.1-8b-instruct-q4", "Llama 3.1 8B Instruct (Q4)")
+    };
+
+    /// <summary>
+    /// The licence of the models a module downloads, by the module's install type. The files come from Hugging Face,
+    /// ModelScope and GitHub, not from the app's own releases, so the terms are shown here instead of shipped.
+    /// </summary>
+    public static AIModelLicense LicenseOf(string moduleType) => moduleType switch
+    {
+        "AICore" => new("Apache License 2.0", "https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE"),
+        "SAM2" => new("Apache License 2.0", "https://github.com/facebookresearch/sam2/blob/main/LICENSE"),
+        "OCR" => new("Apache License 2.0", "https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE"),
+        // Every preset is Gemma 3 or TranslateGemma, which is built on it (AIModelCatalogTests). A preset under other
+        // terms needs a licence of its own here.
+        "LlamaModels" => new("Gemma Terms of Use", "https://ai.google.dev/gemma/terms", AskFirst: true),
+        _ => default
     };
 
     public IReadOnlyList<LlamaModelPreset> GetLlamaModelPresets() =>

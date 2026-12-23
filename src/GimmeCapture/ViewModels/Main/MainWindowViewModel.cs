@@ -261,6 +261,9 @@ public partial class MainWindowViewModel : ViewModelBase, ISnipWindowHost, ISnip
     public Func<string, string, bool, Task<bool>>? ConfirmAction { get; set; }
     /// <summary>Two-button Yes/No confirmation (no Cancel). Returns true on Yes.</summary>
     public Func<string, string, Task<bool>>? ConfirmYesNoAction { get; set; }
+
+    /// <summary>Asks whether the user agrees to a licence: title, message, and the address its link opens.</summary>
+    public Func<string, string, string, Task<bool>>? AgreeToTermsAction { get; set; }
     public Func<string, bool, Task<bool>>? ShowUpdateDialogAction { get; set; }
 
     public void CancelCaptureCountdown()
@@ -373,6 +376,7 @@ public partial class MainWindowViewModel : ViewModelBase, ISnipWindowHost, ISnip
     public ReactiveCommand<Unit, Unit> PickAIFolderCommand { get; } = null!;
     public ReactiveCommand<Unit, Unit> RefreshReleaseCatalogCommand { get; private set; } = null!;
     public ReactiveCommand<Unit, Unit> InstallSelectedReleaseCommand { get; private set; } = null!;
+    public ReactiveCommand<Unit, Unit> OpenLicensesCommand { get; private set; } = null!;
     public ReactiveCommand<Unit, Unit> CopyDiagnosticsCommand { get; private set; } = null!;
     public ReactiveCommand<Unit, Unit> CancelUpdateDownloadCommand { get; private set; } = null!;
     public ReactiveCommand<string, Unit> SelectLlamaModelCommand { get; private set; } = null!;

@@ -1,6 +1,7 @@
 using ReactiveUI;
 using ReactiveUI.Reactive;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Reactive.Linq;
 using System.Collections.ObjectModel;
@@ -34,6 +35,7 @@ public partial class MainWindowViewModel
         var aiCore = new ModuleItem("ONNX Runtime & U2Net", "ModuleAICoreDescription")
         {
             IsInstalled = _moduleInstallCoordinator.IsAICoreInstalled(),
+            License = AIModelCatalog.LicenseOf("AICore"),
             InstallCommand = ReactiveCommand.CreateFromTask(() => InstallModuleAsync("AICore")),
             CancelCommand = ReactiveCommand.CreateFromTask(() => CancelModuleAsync("AICore")),
             RemoveCommand = ReactiveCommand.CreateFromTask(() => RemoveModuleAsync("AICore"))
@@ -60,6 +62,7 @@ public partial class MainWindowViewModel
             SelectedVariant = _settingsService.Settings.SelectedSAM2Variant.ToString(),
 
             IsInstalled = _moduleInstallCoordinator.IsSam2Installed(_settingsService.Settings.SelectedSAM2Variant),
+            License = AIModelCatalog.LicenseOf("SAM2"),
             InstallCommand = ReactiveCommand.CreateFromTask(() => InstallModuleAsync("SAM2")),
             CancelCommand = ReactiveCommand.CreateFromTask(() => CancelModuleAsync("SAM2")),
             RemoveCommand = ReactiveCommand.CreateFromTask(() => RemoveModuleAsync("SAM2"))
@@ -74,6 +77,7 @@ public partial class MainWindowViewModel
         // PaddleOCR v5 Module
         var ocr = new ModuleItem("PaddleOCR v5", "ModuleOCRDescription")
         {
+            License = AIModelCatalog.LicenseOf("OCR"),
             InstallCommand = ReactiveCommand.CreateFromTask(() => InstallModuleAsync("OCR")),
             CancelCommand = ReactiveCommand.CreateFromTask(() => CancelModuleAsync("OCR")),
             RemoveCommand = ReactiveCommand.CreateFromTask(() => RemoveModuleAsync("OCR"))
@@ -113,6 +117,7 @@ public partial class MainWindowViewModel
             Variants = _moduleInstallCoordinator.GetDownloadableLlamaVariants(),
             SelectedVariant = _settingsService.Settings.LlamaModelId,
             IsInstalled = _moduleInstallCoordinator.IsLlamaInstalled(_settingsService.Settings.LlamaModelId),
+            License = AIModelCatalog.LicenseOf("LlamaModels"),
             InstallCommand = ReactiveCommand.CreateFromTask(() => InstallModuleAsync("LlamaModels")),
             CancelCommand = ReactiveCommand.CreateFromTask(() => CancelModuleAsync("LlamaModels")),
             RemoveCommand = ReactiveCommand.CreateFromTask(() => RemoveModuleAsync("LlamaModels"))
@@ -238,6 +243,11 @@ public partial class MainWindowViewModel
             }
         }
 
+        if (!await AgreesToTermsAsync(AIModelCatalog.LicenseOf(type)))
+        {
+            return;
+        }
+
         var selectedId = Modules.AsValueEnumerable()
             .FirstOrDefault(m => m.Name == "Llama Models")?.SelectedVariant;
         if (string.IsNullOrWhiteSpace(selectedId))
@@ -246,6 +256,29 @@ public partial class MainWindowViewModel
         }
 
         await _moduleInstallCoordinator.InstallAsync(type, selectedId);
+    }
+
+    // The licences agreed to in this run, so a retry or a second model under the same terms does not ask again.
+    private readonly HashSet<string> _termsAgreedTo = new();
+
+    /// <summary>
+    /// Asks before a download whose licence takes agreeing to. With no window to ask in, the answer is no.
+    /// </summary>
+    internal async Task<bool> AgreesToTermsAsync(AIModelLicense license)
+    {
+        if (!license.AskFirst || _termsAgreedTo.Contains(license.Url))
+        {
+            return true;
+        }
+
+        bool agrees = AgreeToTermsAction is { } ask
+            && await ask(license.Name, string.Format(Localization["ModelTermsPrompt"], license.Name), license.Url);
+        if (agrees)
+        {
+            _termsAgreedTo.Add(license.Url);
+        }
+
+        return agrees;
     }
 
     private async Task CancelModuleAsync(string type)
@@ -414,6 +447,18 @@ public partial class MainWindowViewModel
             set => this.RaiseAndSetIfChanged(ref _selectedVariant, value);
         }
 
+        /// <summary>The licence of what the module downloads; its link is hidden for a module without one.</summary>
+        public AIModelLicense License { get; init; }
+        public bool HasLicense => !string.IsNullOrEmpty(License.Url);
+        public ICommand OpenLicenseCommand { get; }
+
+        private string _licenseText = "";
+        public string LicenseText
+        {
+            get => _licenseText;
+            private set => this.RaiseAndSetIfChanged(ref _licenseText, value);
+        }
+
         public ICommand InstallCommand { get; init; } = null!;
         public ICommand CancelCommand { get; set; } = null!;
         public ICommand RemoveCommand { get; init; } = null!;
@@ -456,6 +501,7 @@ public partial class MainWindowViewModel
         {
             Name = name;
             DescriptionKey = descriptionKey;
+            OpenLicenseCommand = ReactiveCommand.Create(() => AppLicenses.OpenInShell(License.Url, "Modules.OpenLicense"));
             
             Localization.WhenAnyValue(x => x.CurrentLanguage)
                 .Subscribe(_ => UpdateDescription());
@@ -471,6 +517,7 @@ public partial class MainWindowViewModel
         public void UpdateDescription()
         {
             Description = Localization[DescriptionKey];
+            LicenseText = string.Format(Localization["ModuleLicense"], License.Name);
 
             if (IsPending)
             {

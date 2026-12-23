@@ -42,6 +42,11 @@
                            TextWrapping="Wrap"
                            TextAlignment="Center"
                            FontFamily="{Binding CurrentFontFamily, Source={x:Static services:LocalizationService.Instance}}"/>
+                <HyperlinkButton Content="{Binding LinkUrl}"
+                                 IsVisible="{Binding LinkUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                 Foreground="{DynamicResource ThemeAccentBrush}"
+                                 HorizontalAlignment="Center"
+                                 Click="OnLinkClick"/>
             </StackPanel>
 
             <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="15" Margin="20,10,20,30">

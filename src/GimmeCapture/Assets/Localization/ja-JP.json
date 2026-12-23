@@ -595,5 +595,10 @@
   "BlurStrengthStrong": "強",
   "BlurStrengthSoftTip": "弱いぼかし",
   "BlurStrengthMediumTip": "中くらいのぼかし",
-  "BlurStrengthStrongTip": "強いぼかし"
+  "BlurStrengthStrongTip": "強いぼかし",
+  "OpenLicenses": "ライセンス",
+  "LicenseNotice": "© HouseAlwaysWin。本アプリは GNU General Public License バージョン 3 で公開されている自由ソフトウェアです。いかなる保証もありません。",
+  "ModuleLicense": "ライセンス：{0}",
+  "AgreeAndDownload": "同意してダウンロード",
+  "ModelTermsPrompt": "このモデルは Google が「{0}」に基づいて提供しています。禁止されている用途も記載されています。\n\nダウンロードすると、この規約に同意したことになります："
 }

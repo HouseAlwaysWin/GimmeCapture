@@ -69,6 +69,14 @@
              CopyToOutputDirectory="PreserveNewest"
              CopyToPublishDirectory="PreserveNewest"
              Link="ffmpeg-lib\%(Filename)%(Extension)" />
+    <!-- The licence texts, as a folder beside the exe that the About tab opens (AppLicenses). Inside the Linux single
+         file like the rest, for the same button; release.yml puts them in the tarball beside it as well. -->
+    <Content Include="..\..\licenses\*.txt" Link="licenses\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\LICENSE" Link="licenses\GimmeCapture.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.md" Link="licenses\THIRD-PARTY-NOTICES.txt"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- Windows-only sources: WinRT WGC (won't compile without the net*-windows projection) plus the

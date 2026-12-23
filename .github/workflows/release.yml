@@ -111,6 +111,14 @@ jobs:
         find ./publish-linux -name '*.pdb' -delete
         rm -f ./publish-linux/config.json
 
+    # The single file holds them too, for the About tab, but whoever unpacks the tarball should see them.
+    - name: Add the licence texts
+      run: |
+        mkdir -p ./publish-linux/licenses
+        cp licenses/*.txt ./publish-linux/licenses/
+        cp LICENSE ./publish-linux/licenses/GimmeCapture.txt
+        cp THIRD-PARTY-NOTICES.md ./publish-linux/licenses/THIRD-PARTY-NOTICES.txt
+
     - name: Package tarball
       run: |
         chmod +x ./publish-linux/GimmeCapture
