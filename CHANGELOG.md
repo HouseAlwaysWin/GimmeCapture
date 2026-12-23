@@ -67,7 +67,7 @@
 
 ### 🖼️ Interface
 
-- **A new icon.** The corners of a capture around a rose-window lens, in the app's red and black. It comes in every size
+- **A new icon.** The corners of a capture around a lens and its shutter, in the app's red and black. It comes in every size
   Windows asks for, drawn simpler where it is small, so it stays sharp in the tray and the taskbar.
 - **Plainer wording in the tray and the settings.** The tray icon's tooltip is just the app's name, and the hotkey
   status says only that the hotkeys are on.

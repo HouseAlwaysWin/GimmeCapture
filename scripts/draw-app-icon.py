@@ -1,7 +1,7 @@
 """Draws the app's icon and writes it to src/GimmeCapture/Assets: app.ico, app_icon_256.png and app_icon_64.png.
 
-The corners of a capture selection around a lens in the form of a gothic rose window, in the theme's colours
-(Styles/GimmeTheme.axaml). Original artwork, drawn by this file alone. Below 48 pixels the rose is left out, and in
+The corners of a capture selection around a lens with its shutter blades, in the theme's colours
+(Styles/GimmeTheme.axaml). Original artwork, drawn by this file alone. Below 48 pixels the blades are left out, and in
 app_icon_64.png too, which the tray and the title bar show at 16-24 pixels.
 
     pip install pillow
@@ -27,18 +27,6 @@ def pol(r, deg):
     return C + r * math.cos(a), C + r * math.sin(a)
 
 
-def lancet(r0, r1, half, deg, n=60):
-    # A pointed arch along a radius: narrow at the lens, widest halfway out, a point at the rim.
-    side = []
-    for i in range(n + 1):
-        t = i / n
-        w = half * math.sin(t / .5 * math.pi / 2) ** .9 if t <= .5 else half * (1 - ((t - .5) / .5) ** 1.7)
-        side.append((r0 + (r1 - r0) * t, w))
-    a = math.radians(deg); ux, uy = math.cos(a), math.sin(a)
-    pts = [(C + r * ux - w * uy, C + r * uy + w * ux) for r, w in side] + [(C + r * ux + w * uy, C + r * uy - w * ux) for r, w in reversed(side)]
-    return pts
-
-
 def draw(small=False, ss=4):
     N = 1024 * ss; s = lambda *v: [x * ss for x in v]
     P = lambda pts: [(x * ss, y * ss) for x, y in pts]
@@ -57,13 +45,15 @@ def draw(small=False, ss=4):
         disc(236, SILVER); disc(190, BLACK); disc(150, RED); disc(58, BLACK)
     else:
         disc(300, SILVER); disc(280, BLACK)
+        # Eight shutter blades, light and dark in turn, each edge running from the opening to the rim.
+        opening, rim = 118, 268
         for i in range(8):
-            d.polygon(P(lancet(102, 274, 57, i * 45 - 90)), fill=RED)
-            d.polygon(P(lancet(128, 246, 35, i * 45 - 90)), fill=mix(RED, DEEP, .55))
-            x, y = pol(232, i * 45 - 67.5); r = 23
-            d.ellipse(s(x - r, y - r, x + r, y + r), fill=RED)
-        disc(98, SILVER); disc(82, BLACK); disc(58, RED); disc(30, BLACK)
-        d.ellipse(s(C - 44, C - 46, C - 18, C - 20), fill=(255, 255, 255))
+            a = i * 45
+            blade = [pol(opening, a), pol(opening, a + 45), pol(rim, a + 88), pol(rim, a + 66), pol(rim, a + 44)]
+            d.polygon(P(blade), fill=mix(RED, DEEP, .2 + .6 * (i % 2)))
+            d.line(P([pol(opening, a), pol(rim, a + 44)]), fill=BLACK, width=7 * ss)
+        d.polygon(P([pol(opening - 2, i * 45) for i in range(8)]), fill=BLACK)
+        disc(50, RED); disc(24, BLACK)
     mask = Image.new('L', (N, N), 0)
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, N - 1, N - 1), radius=(190 if small else 215) * ss, fill=255)
     if not small:
