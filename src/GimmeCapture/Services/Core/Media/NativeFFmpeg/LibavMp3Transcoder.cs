@@ -4,7 +4,7 @@ using GimmeCapture.Models;
 namespace GimmeCapture.Services.Core.Media.NativeFFmpeg;
 
 /// <summary>
-/// WAV -> MP3 via libmp3lame (shipped in the bundled BtbN GPL FFmpeg build). The encode itself is
+/// WAV -> MP3 via libmp3lame (shipped in the bundled GPL FFmpeg build). The encode itself is
 /// <see cref="LibavAudioEncoder"/>, with the same bitrates and channel choice as <see cref="LibavAacTranscoder"/>.
 /// </summary>
 internal static class LibavMp3Transcoder

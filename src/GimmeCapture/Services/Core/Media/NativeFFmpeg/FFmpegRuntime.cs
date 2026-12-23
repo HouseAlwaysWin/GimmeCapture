@@ -36,7 +36,7 @@ public static class FFmpegRuntime
                 if (!Directory.Exists(libsDir))
                 {
                     errorMessage =
-                        $"Missing native FFmpeg folder: {libsDir}. Run scripts/ensure-ffmpeg-libs.ps1 or copy BtbN win64-gpl-shared *.dll into ffmpeg-lib.";
+                        $"Missing native FFmpeg folder: {libsDir}. Run scripts/ensure-ffmpeg-libs.ps1.";
                     return false;
                 }
 

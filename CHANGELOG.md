@@ -71,6 +71,9 @@
   Windows asks for, drawn simpler where it is small, so it stays sharp in the tray and the taskbar.
 - **Plainer wording in the tray and the settings.** The tray icon's tooltip is just the app's name, and the hotkey
   status says only that the hotkeys are on.
+- **The bundled FFmpeg no longer holds the DVD decryption library** (libdvdcss) that came with the build it was taken
+  from. The app never used it. FFmpeg also moves from 8.1.3 to 8.1.4, with about a thousand fixes, most of them for
+  damaged or hostile files.
 - **The licenses come with the app.** Every release now has a `licenses` folder with the full text for GimmeCapture,
   FFmpeg and each library in it, .NET, the packages and the fonts. **Licenses** on the About tab opens it.
 - **The Modules tab says what license each model is under,** with a link to it, and asks you to agree to Google's Gemma

@@ -92,7 +92,7 @@ docs/                          # architecture roadmap, refactor plan, release ca
 scripts/                       # verify.ps1, check-localization.ps1, ensure-ffmpeg-libs.ps1,
                                # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1,
                                # draw-app-icon.py (writes the app's icon files), collect-licenses.py (writes licenses/)
-.github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml
+.github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml, ffmpeg.yml (builds the bundled FFmpeg)
 .github/dependabot.yml         # weekly GitHub Actions version bumps (not NuGet: see the file)
 release.ps1 / release.bat      # release automation (main branch only)
 ```
@@ -117,12 +117,13 @@ powershell -ExecutionPolicy Bypass -File scripts/ensure-ffmpeg-libs.ps1
 ```
 
 That script and its Linux twin `ensure-ffmpeg-libs-linux.sh` pin **one exact FFmpeg build**
-(n8.1.3, 2026-09-22) by URL and SHA-256, downloading it from this repository's
-`deps-ffmpeg-n8.1-20260922` prerelease — a byte-identical mirror of BtbN's build, because
-BtbN's own `latest` asset keeps changing and its dated builds get deleted. To move FFmpeg,
-mirror the new build as another prerelease the same way, then update the URL and hash in
-**both** scripts together with the exact version in `THIRD-PARTY-NOTICES.md`, and rewrite its licence texts
-(`FFMPEG_*` and `BTBN` in `scripts/collect-licenses.py`, then `python scripts/collect-licenses.py ffmpeg`).
+(n8.1.4, 2026-12-23) by URL and SHA-256, downloading it from this repository's
+`deps-ffmpeg-n8.1.4-20261223` prerelease. `.github/workflows/ffmpeg.yml` (started by hand) built it with
+BtbN's scripts and images, without DVD support: every build of BtbN's own links libdvdcss, which decrypts
+DVDs. Do not go back to one of those. To move FFmpeg, change the pins in that workflow, run it, put its
+archives in a new prerelease, then update the URL and hash in **both** scripts together with the exact version
+in `THIRD-PARTY-NOTICES.md`, and rewrite its licence texts (`FFMPEG_*` and `BTBN` in
+`scripts/collect-licenses.py`, then `python scripts/collect-licenses.py ffmpeg`).
 
 `licenses/*.txt` go into every release and are generated: after a `PackageReference` change, run
 `python scripts/collect-licenses.py packages`. `LicenseFilesTests` fail when either file is out of date.

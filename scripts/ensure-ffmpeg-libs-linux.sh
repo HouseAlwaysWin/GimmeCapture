@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Downloads the BtbN FFmpeg linux-x64 GPL *shared* build and copies the native .so into
+# Downloads this repository's FFmpeg linux-x64 GPL *shared* build and copies the native .so into
 # src/GimmeCapture/ffmpeg-lib/. Linux counterpart of scripts/ensure-ffmpeg-libs.ps1.
 #
 # FFmpeg 8.1 (libavcodec.so.62 / libavformat.so.62 / libavutil.so.60, the ABI FFmpeg.AutoGen 8.0.0.1
-# binds to), pinned by URL AND SHA-256 to one exact build mirrored in this repository — see url below.
+# binds to), pinned by URL AND SHA-256 to one exact build kept in this repository — see url below.
 #
-# BtbN's gpl-shared build statically links the external codecs (x264/x265/…) into libavcodec, so
+# It statically links the external codecs (x264/x265/…) into libavcodec, so
 # the av*/sw* libs have no external .so deps beyond glibc — no rpath/LD_LIBRARY_PATH needed.
 set -euo pipefail
 
@@ -13,12 +13,11 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 dest="$root/src/GimmeCapture/ffmpeg-lib"
 mkdir -p "$dest"
 
-# Pinned to ONE exact build mirrored in this repository's `deps-ffmpeg-n8.1-20260922` prerelease (byte-identical
-# to BtbN's "Latest Auto-Build (2026-09-22 13:18)"): BtbN's own "latest" asset is rebuilt continuously and its
-# dated autobuild-* releases are pruned, so neither could be pinned. Move to a newer FFmpeg by mirroring the new
-# build the same way and updating url + sha256 together (and the Windows script).
-url="https://github.com/HouseAlwaysWin/GimmeCapture/releases/download/deps-ffmpeg-n8.1-20260922/ffmpeg-n8.1-20260922-linux64-gpl-shared.tar.xz"
-sha256="3aa46ea020ea11039256e4d5baefbf6a639b1476fe1b1e952074332c77aea85c"
+# Pinned to ONE exact build in this repository's `deps-ffmpeg-n8.1.4-20261223` prerelease, which
+# .github/workflows/ffmpeg.yml made (the Windows script says how to move to a newer one). Update url + sha256 together,
+# and the Windows script with them.
+url="https://github.com/HouseAlwaysWin/GimmeCapture/releases/download/deps-ffmpeg-n8.1.4-20261223/ffmpeg-n8.1.4-20261223-linux64-gpl-shared.tar.xz"
+sha256="797d00051f4548707493ff70741440bbd0951d2ab3befc921f1e04711f36844d"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 archive="$tmp/ffmpeg.tar.xz"

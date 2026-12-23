@@ -27,15 +27,15 @@ must be, and is, released under the GPL.
 
 | Component | License | Source |
 |---|---|---|
-| **FFmpeg** (libavcodec/format/util/…), built with `--enable-gpl` | GPL-2.0-or-later (the GPL build; FFmpeg's own code is LGPL-2.1-or-later) | https://ffmpeg.org/ · build: https://github.com/BtbN/FFmpeg-Builds |
+| **FFmpeg** (libavcodec/format/util/…), built with `--enable-gpl` | GPL-2.0-or-later (the GPL build; FFmpeg's own code is LGPL-2.1-or-later) | https://ffmpeg.org/ · build: [`ffmpeg.yml`](.github/workflows/ffmpeg.yml), with the scripts of https://github.com/FFmpeg-Builds/FFmpeg-Builds |
 | **x264** (libx264) | GPL-2.0-or-later (or commercial) | https://www.videolan.org/developers/x264.html |
 | **x265** (libx265) | GPL-2.0-or-later (or commercial) | https://www.videolan.org/developers/x265.html |
 
-The exact FFmpeg build is **FFmpeg `n8.1.3-20260922`** as built by BtbN ("Latest Auto-Build
-(2026-09-22 13:18)"), `win64-gpl-shared` and `linux64-gpl-shared` (avcodec-62 / avformat-62 / avutil-60
-ABI). Byte-identical copies of those two archives, together with BtbN's own checksum list, are mirrored in
-this repository's
-[`deps-ffmpeg-n8.1-20260922`](https://github.com/HouseAlwaysWin/GimmeCapture/releases/tag/deps-ffmpeg-n8.1-20260922)
+The exact FFmpeg build is **FFmpeg `n8.1.4-20261223`**, `win64-gpl-shared` and `linux64-gpl-shared` (avcodec-62 /
+avformat-62 / avutil-60 ABI). This repository's [`ffmpeg.yml`](.github/workflows/ffmpeg.yml) workflow builds it from
+unmodified sources with BtbN's build scripts and images, leaving out DVD support (libdvdread, libdvdnav and libdvdcss),
+which the app does not use. The archives are in the
+[`deps-ffmpeg-n8.1.4-20261223`](https://github.com/HouseAlwaysWin/GimmeCapture/releases/tag/deps-ffmpeg-n8.1.4-20261223)
 prerelease and pinned by URL and SHA-256 in
 [`scripts/ensure-ffmpeg-libs.ps1`](scripts/ensure-ffmpeg-libs.ps1) and
 [`scripts/ensure-ffmpeg-libs-linux.sh`](scripts/ensure-ffmpeg-libs-linux.sh), which place the libraries in
@@ -44,11 +44,11 @@ prerelease and pinned by URL and SHA-256 in
 ### Corresponding source (GPLv3 §6 / GPLv2 §3)
 
 The complete corresponding source for FFmpeg, x264, and x265 is freely available from the
-upstream projects linked above: FFmpeg's own source is its `n8.1.3` release tag, and the build
+upstream projects linked above: FFmpeg's own source is its `n8.1.4` release tag, and the build
 scripts that pin the source revision of every library bundled into this build are at
-https://github.com/BtbN/FFmpeg-Builds/tree/3e6685eda92f9288c15ac320139622dcedca09a4.
+https://github.com/FFmpeg-Builds/FFmpeg-Builds/tree/162691525a439dbec17f5d01a8d241f134b7516d.
 `licenses/ffmpeg.txt` lists each library with its repository and that revision. No GPL component is modified by
-this project; the unmodified shared libraries are redistributed as built by BtbN.
+this project.
 
 ## Managed FFmpeg bindings
 

@@ -32,8 +32,8 @@ jobs:
       with:
         dotnet-version: '10.0.x'
 
-    # The bundled FFmpeg build is pinned (URL + SHA-256 inside the script) to a
-    # byte-identical mirror of one exact BtbN build, so the extracted DLLs are cacheable;
+    # The bundled FFmpeg build is pinned (URL + SHA-256 inside the script) to one exact
+    # build of ffmpeg.yml's, so the extracted DLLs are cacheable;
     # keying on the script hash invalidates the cache exactly when the pin changes.
     # Saves a ~89 MB download per run.
     - name: Cache FFmpeg DLLs

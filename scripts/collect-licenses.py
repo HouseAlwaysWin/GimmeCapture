@@ -5,7 +5,7 @@
     python scripts/collect-licenses.py fonts
 
 packages.txt  every NuGet package the lock file resolves (LicenseFilesTests holds the two together), and .NET itself
-ffmpeg.txt    FFmpeg and what its build links in, each at the revision BtbN's build scripts pin, and the Rust crates
+ffmpeg.txt    FFmpeg and what its build links in, each at the revision the build scripts pin, and the Rust crates
               rav1e and librsvg bring
 fonts.txt     the fonts
 
@@ -28,12 +28,16 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "artifacts", "licenses")
 OUT = os.path.join(ROOT, "licenses")
 
-# The build scripts/ensure-ffmpeg-libs.ps1 pins: FFmpeg's tag, and BtbN's build scripts as they were when it was built.
-FFMPEG_BUILD = "ffmpeg-n8.1-20260922"
-FFMPEG_TAG = "n8.1.3"
-BTBN = ("https://github.com/BtbN/FFmpeg-Builds.git", "3e6685eda92f9288c15ac320139622dcedca09a4")
-# Scripts whose library is not in the GPL build: nonfree only, disabled, or for a later FFmpeg.
-NOT_BUILT = {"50-fdk-aac.sh", "50-whisper.sh", "50-libcurl.sh"}
+# The build scripts/ensure-ffmpeg-libs.ps1 pins, as .github/workflows/ffmpeg.yml made it: FFmpeg's tag, and BtbN's build
+# scripts at the commit its images were built from.
+FFMPEG_BUILD = "ffmpeg-n8.1.4-20261223"
+FFMPEG_TAG = "n8.1.4"
+BTBN = ("https://github.com/FFmpeg-Builds/FFmpeg-Builds.git", "162691525a439dbec17f5d01a8d241f134b7516d")
+# Scripts whose library is not in it: DVD support, which that workflow leaves out, and what BtbN keeps for its nonfree
+# builds or a later FFmpeg.
+NOT_BUILT = ("50-dvd/", "50-fdk-aac.sh", "50-libcurl/", "50-whisper.sh", "50-zvbi.sh")
+# 50-ffnvcodec.sh names the NVIDIA headers three times, each for other versions of FFmpeg; 8.0 and 8.1 take the second.
+NVIDIA_HEADERS = "2"
 # The submodules that are compiled in; the others are tests, or code generators.
 SUBMODULES = {"zimg": ["graphengine"], "glib": ["subprojects/gvdb"], "mbedtls": ["tf-psa-crypto"],
               "libjxl": ["third_party/highway", "third_party/skcms"],
@@ -204,11 +208,13 @@ def crate(item):
 def ffmpeg():
     scripts, items = Repository(*BTBN), []
     for path in scripts.files():
-        if not path.startswith("scripts.d/") or not path.endswith(".sh") or os.path.basename(path) in NOT_BUILT:
+        if not path.startswith("scripts.d/") or not path.endswith(".sh") or path[10:].startswith(NOT_BUILT):
             continue
         source = scripts.read(path)
         enabled = source.split("ffbuild_enabled()", 1)[-1].split("\n}", 1)[0]
         for number, url in re.findall(r'^SCRIPT_REPO(\d*)="([^"]+)"', source, re.M):
+            if path.endswith("50-ffnvcodec.sh") and number != NVIDIA_HEADERS:
+                continue
             revision = re.search(rf'^SCRIPT_COMMIT{number}="([^"]+)"', source, re.M)
             if revision:
                 name = re.sub(r".*/|\.git$", "", url.rstrip("/"))
@@ -247,7 +253,7 @@ def ffmpeg():
     components.sort(key=lambda c: c[0].lower())
     source = Repository("https://github.com/FFmpeg/FFmpeg.git", FFMPEG_TAG)
     names = [f for f in source.files() if re.match(r"(COPYING|LICENSE)[^/]*$", f)]
-    components.insert(0, (f"FFmpeg {FFMPEG_TAG}", f"{source.url}  {FFMPEG_TAG}\nBuild {FFMPEG_BUILD}, by {BTBN[0]}  {BTBN[1]}",
+    components.insert(0, (f"FFmpeg {FFMPEG_TAG}", f"{source.url}  {FFMPEG_TAG}\nBuild {FFMPEG_BUILD}, with the scripts of {BTBN[0]}  {BTBN[1]}",
                           [(f, source.read(f)) for f in names]))
 
     crates = set()

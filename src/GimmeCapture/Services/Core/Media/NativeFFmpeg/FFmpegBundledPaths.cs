@@ -3,7 +3,7 @@ using System.IO;
 
 namespace GimmeCapture.Services.Core.Media.NativeFFmpeg;
 
-/// <summary>BtbN GPL shared build native DLLs shipped under ffmpeg-lib/.</summary>
+/// <summary>The GPL shared build's native DLLs shipped under ffmpeg-lib/.</summary>
 public static class FFmpegBundledPaths
 {
     public static string NativeLibraryDirectory =>
