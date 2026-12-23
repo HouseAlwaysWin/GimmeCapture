@@ -5,9 +5,10 @@
 # in libdvdcss, which decrypts DVDs. The app has no use for them, and a store's review, or the law in some countries, may
 # object to shipping it. BtbN publishes no build without it.
 #
-# Everything is pinned, so running this again gives the same FFmpeg. To move on, take a newer FFMPEG_TAG; for another
-# branch, also the images of that branch (ghcr.io/btbn/ffmpeg-builds/<target>-gpl-shared-<branch>) and the BTBN_COMMIT
-# they were built from, as each addin's image stops being rebuilt when BtbN drops the branch.
+# Everything is pinned, so running this again gives the same FFmpeg. To move on, take a newer FFMPEG_TAG. The images are
+# the last BtbN pushed to ghcr.io/btbn before the project moved to ghcr.io/ffmpeg-builds on 2026-11-07, so they stay as
+# they are; newer ones, with newer libraries, are at the new address. An image does not name the commit it was built
+# from: the date of its "COPY /opt/ffbuild" layer gives it.
 name: FFmpeg
 
 on:
@@ -18,9 +19,9 @@ permissions:
 
 env:
   FFMPEG_TAG: n8.1.4
-  # The commit that built the images below on 2026-10-31. scripts/collect-licenses.py reads the libraries' revisions
-  # from it, so its BTBN has to name the same one.
-  BTBN_COMMIT: 5ece62897c650b863c1ddda7b6964845344aef2d
+  # The commit the images below were built from. scripts/collect-licenses.py reads the libraries' revisions from it, so
+  # its BTBN has to name the same one.
+  BTBN_COMMIT: 162691525a439dbec17f5d01a8d241f134b7516d
 
 jobs:
   build:
