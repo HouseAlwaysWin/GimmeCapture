@@ -55,6 +55,9 @@
   monitor, and it waited for the processor in line with every other program: with all of them busy, a run's first capture
   took 35 seconds to open and answered Esc after 6, with the mouse useless under it all the while. What you wait for now
   goes ahead of other programs' work: under the same load the capture opens in 0.9 s and Esc closes it in under 0.1.
+- **A recording keeps its frames while the processor is busy.** Its threads waited in the same line: with two busy
+  programs to each processor, a 30 fps recording got 20 frames a second with 82 hitches in 8 seconds, took 4.3 s to start
+  and 7.3 s to stop. It now gets all 30, starts in 0.3 s and stops in 0.2.
 - **A capture screen that stops answering gets out of the way.** Should the app hang all the same, the capture screen is
   taken off the monitors after 5 seconds, or about 1 after you press Esc, and the mouse works again. An Esc pressed while
   the app was slow is no longer lost either.

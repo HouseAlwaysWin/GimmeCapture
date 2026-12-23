@@ -74,8 +74,9 @@ internal sealed class RecordingSoundEncoder : IDisposable
 
     /// <summary>
     /// Starts encoding the sound of a recording whose first segment writes <paramref name="systemSegment"/> and
-    /// <paramref name="microphoneSegment"/> (at least one), into <paramref name="outputPath"/>. Below normal priority, so
-    /// it never takes time from the capture and the video's encode: it needs about one core in forty.
+    /// <paramref name="microphoneSegment"/> (at least one), into <paramref name="outputPath"/>. At normal priority, under
+    /// the capture's and the video's threads (<see cref="UiPriority"/>): it needs about one core in forty. Below normal, a
+    /// busy machine gave it no time at all until the recording stopped, which then waited for the whole encode.
     /// </summary>
     public static RecordingSoundEncoder Start(
         string outputPath, string? systemSegment, string? microphoneSegment, double micVolume, long bitRate)
@@ -86,7 +87,6 @@ internal sealed class RecordingSoundEncoder : IDisposable
         }
 
         var encoder = new RecordingSoundEncoder(outputPath, systemSegment, microphoneSegment, micVolume, bitRate);
-        encoder.TrySetPriority(ThreadPriority.BelowNormal);
         encoder._thread.Start();
         return encoder;
     }
@@ -133,7 +133,7 @@ internal sealed class RecordingSoundEncoder : IDisposable
 
     /// <summary>
     /// The recording stopped and closed its WAVs: the encode reads them to their end and finishes. The stop waits on it,
-    /// so from here it runs at normal priority.
+    /// so from here it runs ahead of other programs.
     /// </summary>
     public Task<Result> FinishAsync()
     {
@@ -144,7 +144,7 @@ internal sealed class RecordingSoundEncoder : IDisposable
             Changed();
         }
 
-        TrySetPriority(ThreadPriority.Normal);
+        TrySetPriority(UiPriority.Level);
         return _done.Task;
     }
 
@@ -161,8 +161,8 @@ internal sealed class RecordingSoundEncoder : IDisposable
                 Changed();
             }
 
-            // Below normal, it could wait seconds for the processor on a busy machine before it sees the cancel.
-            TrySetPriority(ThreadPriority.Normal);
+            // It could wait seconds for the processor on a busy machine before it sees the cancel.
+            TrySetPriority(UiPriority.Level);
         }
 
         // A waiting read sees the cancel at once, an encode before its next frame.

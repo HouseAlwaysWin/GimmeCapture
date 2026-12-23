@@ -81,6 +81,8 @@ internal abstract class LibavRecordingSession : IDisposable
 
         _worker = Task.Run(() =>
         {
+            // It reads the screen at the recording's rate: a frame it is late for is gone (UiPriority).
+            using var raised = UiPriority.RaiseFor();
             try
             {
                 transcode(ct, firstFrameTcs);

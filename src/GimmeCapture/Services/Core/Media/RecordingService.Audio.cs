@@ -81,6 +81,7 @@ public partial class RecordingService
             var feed = _systemAudioFeed = _audioGate.NewFeed();
             _audioCapture.DataAvailable += (_, e) =>
             {
+                UiPriority.EnsureThisThreadRaised(); // NAudio's thread: sound the device's buffer has no room for is lost
                 TryWriteAudioBuffer(feed, Stopwatch.GetTimestamp(), e.Buffer, e.BytesRecorded, captureFormat, writerFormat);
             };
             _audioCapture.StartRecording();
@@ -159,6 +160,7 @@ public partial class RecordingService
             var feed = _micFeed = _audioGate.NewFeed();
             _micCapture.DataAvailable += (_, e) =>
             {
+                UiPriority.EnsureThisThreadRaised();
                 TryWriteMicBuffer(feed, Stopwatch.GetTimestamp(), e.Buffer, e.BytesRecorded, captureFormat, writerFormat);
             };
             _micCapture.StartRecording();

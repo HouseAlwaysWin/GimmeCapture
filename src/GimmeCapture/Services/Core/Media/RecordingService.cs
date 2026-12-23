@@ -346,6 +346,14 @@ public partial class RecordingService : ReactiveObject
         return started;
     }
 
+    // Opening an endpoint, ahead of other programs' work: the user has pressed record. Only that, as what follows is
+    // awaited and may go on on another thread.
+    private static bool TryStartAudioCaptureAhead(Func<bool> tryStart)
+    {
+        using var raised = Infrastructure.UiPriority.RaiseFor();
+        return tryStart();
+    }
+
     /// <summary>Opens the audio captures and the video session for one segment. Blocks on native initialization
     /// for tens to hundreds of ms, so run it off the UI thread (see <see cref="StartAsync"/>).</summary>
     private async Task<bool> StartSegmentAsync(RecordingStartTimings timings)
@@ -370,7 +378,7 @@ public partial class RecordingService : ReactiveObject
         if (_recordSystemAudio)
         {
             string audioSegment = Path.Combine(_tempDir, $"segment_{_segments.Count - 1}.wav");
-            if (TryStartAudioCapture(audioSegment))
+            if (TryStartAudioCaptureAhead(() => TryStartAudioCapture(audioSegment)))
             {
                 _audioSegments.Add(audioSegment);
                 systemWav = audioSegment;
@@ -388,7 +396,7 @@ public partial class RecordingService : ReactiveObject
         if (_recordMicrophone)
         {
             string micSegment = Path.Combine(_tempDir, $"mic_{_segments.Count - 1}.wav");
-            if (TryStartMicCapture(micSegment))
+            if (TryStartAudioCaptureAhead(() => TryStartMicCapture(micSegment)))
             {
                 _micSegments.Add(micSegment);
                 micWav = micSegment;

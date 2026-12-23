@@ -243,8 +243,9 @@ restores unlocked with `--force-evaluate`. On `claude/**` pushes only, it commit
   no window but the tray's host is shown (`AppWindowsOnScreen`), the monitor checks once a second, not ten times: a
   freeze there that no hotkey press or tray click set off reads short by up to a second, or not at all below it, and
   one after a press reads from the press (`UiThreadStallMonitor.NotifyInput`).
-- The UI thread, Avalonia's render thread and the hotkey threads run at `UiPriority.Level`, above other programs: the
-  capture overlay covers every screen, so whatever those threads wait for holds the whole desktop. Pool work the UI thread
+- The UI thread, Avalonia's render thread, the hotkey threads and a recording's capture threads run at
+  `UiPriority.Level`, above other programs: the capture overlay covers every screen, so whatever the first three wait for
+  holds the whole desktop, and a frame or a sound buffer read late is lost. Pool work the UI thread
   waits for raises itself with `UiPriority.RaiseFor()`; long work (OCR, encoding) stays at normal priority. An overlay
   whose UI thread is stuck is taken off the screen by the stall watchdog (`StuckOverlayGuard`).
 - Every settings tab except General is built the first time it is shown (`EnsureLazyTabContent` in

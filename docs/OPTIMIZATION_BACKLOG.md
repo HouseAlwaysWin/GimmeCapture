@@ -1462,6 +1462,18 @@ tool.
   thread put to sleep for 8 s, the desktop was free after 5.2 s and 1.2 s. That Esc is also kept for the overlay
   (`TimedUiRoute`'s `late`); it used to go to the focused program after 100 ms and be lost. The desktop's own log of
   2026-12-22 was not at hand: its `UiStall` line should read `blocked` at a few per cent of processor time.
+- Done since batch 1 (2026-12-23, "繼續優化", found by the report above): **a recording under a busy processor dropped a
+  third of its frames** (Recording). The real `RecordingService` on the laptop, 1280x720 at 30 fps, H.265 on NVENC with
+  system audio, 8 s, tied with the load to four logical processors. At 8 busy threads: 20.1 fps, 82 gaps over 50 ms (134
+  at the longest), start 4.3 s, stop 7.3 s; now 30.0 fps, none, 0.26 s, 0.18 s, and at 12 threads 29.9 fps, one, 0.30,
+  0.22. The capture worker (`LibavRecordingSession.StartWorker`, so per-window recordings too, not measured), the thread
+  that feeds the encoder, NAudio's capture threads and the opening of the endpoints run at `UiPriority.Level`. The stop
+  waited for `RecordingSoundEncoder`, which ran below normal and so got no time at all until then: normal now, and ahead
+  once the stop waits for it. libx265's own threads stay at normal.
+- Measured 2026-12-23, left: **a pin's cut copied as MP4 on NVENC** (Pins). The user's log of 12-17 to 12-23: 25 pin
+  copies, 19 of them cuts re-encoded to MP4, several in a row from one recording. x264 at veryfast took 1.8-1.9 s for 30 s
+  of a 1450x900 recording and 2.4 s for 40 s of a 1326x744 one; `h264_nvenc` at p2 1.7 and 1.5, at p4 2.0-2.2 and 1.9, for
+  files 28-69% larger. Most of the time is the decode's.
 - Measured 2026-11-11 ("繼續優化"), nothing changed: **what the idle app holds on the GPU** (Idle, start-up and memory).
   The user's log: 80 MB at a launch to the tray, 287 MB by noon, 324 after a scrolling capture's pin, 354 after a
   recording's pin, 370 by evening (`MemoryTrim.After`). In a test host on the real platform, a pin of a 1282x6000

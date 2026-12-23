@@ -260,6 +260,7 @@ internal sealed class LibavGdigrabMkvSession : LibavRecordingSession
     // made, and the screen grab records it. Never throws.
     private static DuplicationDevice? PrepareDesktopDuplication(int x, int y, int width, int height)
     {
+        using var raised = UiPriority.RaiseFor(); // the start waits for it
 #if WINDOWS
         if (OperatingSystem.IsWindows())
         {
@@ -352,7 +353,8 @@ internal sealed class LibavGdigrabMkvSession : LibavRecordingSession
                 consumerEx = ex;
             }
         })
-        { IsBackground = true, Name = "RecordEncode" };
+        // The capture drops a frame this has left no room for. libx265's own threads, which do its work, stay at normal.
+        { IsBackground = true, Name = "RecordEncode", Priority = UiPriority.Level };
         consumer.Start();
 
         try

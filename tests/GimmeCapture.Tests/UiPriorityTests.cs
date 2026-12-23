@@ -28,6 +28,24 @@ public sealed class UiPriorityTests
     }
 
     [WindowsFact]
+    public void AThreadCalledBackOn_IsRaisedFromItsFirstCall()
+    {
+        ThreadPriority first = default, second = default;
+        var thread = new Thread(() =>
+        {
+            UiPriority.EnsureThisThreadRaised();
+            first = Thread.CurrentThread.Priority;
+            UiPriority.EnsureThisThreadRaised();
+            second = Thread.CurrentThread.Priority;
+        });
+        thread.Start();
+        thread.Join();
+
+        Assert.Equal(ThreadPriority.Highest, first);
+        Assert.Equal(ThreadPriority.Highest, second);
+    }
+
+    [WindowsFact]
     public void AThreadOfTheUisOwn_StaysRaised()
     {
         ThreadPriority priority = default;
