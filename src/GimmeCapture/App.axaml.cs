@@ -156,6 +156,7 @@ public partial class App : Application
         if (sender is Avalonia.Controls.Window window)
         {
             window.Opened -= OnTrayHostFirstOpened;
+            RenderThreadPriority.Raise(window);
         }
 
         StartupTrace.AfterHotkeys("hostShown");
@@ -180,6 +181,7 @@ public partial class App : Application
 
         window.Opened -= OnMainWindowFirstOpened;
         StartupTrace.Mark("show");
+        RenderThreadPriority.Raise(window);
         // The first callback comes as the first frame starts; the second once that frame has been drawn.
         window.RequestAnimationFrame(_ => window.RequestAnimationFrame(_ => StartupTrace.MarkFirstFrame()));
     }

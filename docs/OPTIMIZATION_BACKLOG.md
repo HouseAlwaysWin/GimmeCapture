@@ -19,7 +19,7 @@ tool.
   starts over, and the CHANGELOG has none until the next change adds it. A tag pushed by hand fails
   `verify-release-metadata`: v0.71.0's first one did, on 2026-11-02, and was deleted, as nothing had been published
   under it.
-- Since v0.75.0, `## Unreleased` holds the entries of 2026-11-10 and -11 (see CHANGELOG.md).
+- Since v0.75.0, `## Unreleased` holds the entries of 2026-11-10, -11 and 12-23 (see CHANGELOG.md).
 - The installed copy on the user's desktop (`D:\GimmeCapture_win-x64`, instance `b0337ff88a000ffc`, the machine this
   backlog's sign-in figures come from) runs `0.75.0+b141bdc6`, installed by hand on 2026-11-10 over
   `0.75.0+41b0b74f` (by hand, that evening, the first build of 0.75.0 there: `versions\0.74.0\config.json` carried to
@@ -1438,6 +1438,30 @@ tool.
   coming off before the compressed frame (opt-in COMPARE_SEEK_PROBE=1). Left: in the first window of a playback, the one
   that starts partway, the compressed side runs 1-2 frames behind the original; it is 0 from the second window on. Space
   and the arrows do nothing in the compare (`TakesTransportKeys`), and Space closes it only with the toggle focused by Tab.
+- Done since batch 1 (2026-12-23, the user's report: "cpu當時很高,然後我開啟截圖後,截圖軟體就當掉沒有反應 … 關不掉 …
+  導致滑鼠不能操作", on the desktop, which draws on the CPU): **a capture under a busy processor took the desktop with it**
+  (Snip overlay). No deadlock was found: the UI thread waited for a processor behind the other programs, at their own
+  priority, with the overlay over every screen. The real app, started on a desktop never shown (`CreateDesktopW` +
+  `STARTUPINFO.lpDesktop`, driven by a `DOTNET_STARTUP_HOOKS` library with the screen grab faked and posted mouse moves
+  and Esc), tied with the load to four logical processors of the laptop, software rendering, a Release build without
+  ReadyToRun, a run's first capture:
+
+  | Busy threads on the 4 processors | Opens, before | Opens, now | Esc to closed, before | now |
+  |---|---|---|---|---|
+  | none | 0.67 s | | 0.04 s | |
+  | 4 | 4.3 s | | 0.27 s | |
+  | 8 | 16.3 s | 0.82 s | 1.9 s | 0.06 s |
+  | 16 | 35.3 s | 0.93 s | 6.1 s | 0.06 s |
+
+  The UI thread had 0.9 s of processor time in the 35. `UiPriority`: the UI thread (from `Main`), Avalonia's render
+  thread (`RenderThreadPriority`, by a composition message; a frame drawn on the CPU took 486 ms to show without it, 32
+  with), the hotkey threads, the stall watchdog, and a pool thread while it grabs the screen run at Highest; reading text
+  and encoding stay at normal. For a UI thread that really is stuck, `StuckOverlayGuard` cloaks the overlay from the
+  watchdog's thread (`DWMWA_CLOAK`: 0.1 ms and the mouse goes through; `SetWindowPos` to hide it waits for the stuck
+  thread) after 5 s, or 1 s after an Esc it did not answer, and the overlay closes once the thread is back: with the UI
+  thread put to sleep for 8 s, the desktop was free after 5.2 s and 1.2 s. That Esc is also kept for the overlay
+  (`TimedUiRoute`'s `late`); it used to go to the focused program after 100 ms and be lost. The desktop's own log of
+  2026-12-22 was not at hand: its `UiStall` line should read `blocked` at a few per cent of processor time.
 - Measured 2026-11-11 ("繼續優化"), nothing changed: **what the idle app holds on the GPU** (Idle, start-up and memory).
   The user's log: 80 MB at a launch to the tray, 287 MB by noon, 324 after a scrolling capture's pin, 354 after a
   recording's pin, 370 by evening (`MemoryTrim.After`). In a test host on the real platform, a pin of a 1282x6000

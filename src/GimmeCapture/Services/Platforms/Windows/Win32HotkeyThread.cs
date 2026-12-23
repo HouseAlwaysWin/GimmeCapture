@@ -39,8 +39,8 @@ internal sealed class Win32HotkeyThread : IDisposable
         {
             Name = name,
             IsBackground = true,
-            // Above the UI thread, so a busy app cannot starve the hook either.
-            Priority = ThreadPriority.AboveNormal,
+            // The UI thread's own priority, the highest there is: neither a busy app nor busy programs starve the hook.
+            Priority = UiPriority.Level,
         };
     }
 

@@ -251,6 +251,7 @@ public sealed class SnipWindowFactory : ISnipWindowFactory, IDisposable
         }
 
         snip.DataContext = snipVm;
+        snip.GuardAgainstStuckUi();
         snip.Show();
         // The next capture's window, once this one is done with and the app is idle again.
         snip.Closed += (_, _) => _preparedWindow.PrepareSoon();
@@ -501,10 +502,13 @@ public sealed class SnipWindowFactory : ISnipWindowFactory, IDisposable
     // The frozen screenshot's backdrop of `area`, made on the pool: the grab, and the copy the overlay shows, which was
     // made on the UI thread (6 ms for 3968x1160, 16 the first time) and is now the backdrop's only copy of the desktop.
     private System.Threading.Tasks.Task<OverlayBackdrop?> GrabBackdrop(DesktopGrabArea area) =>
-        System.Threading.Tasks.Task.Run(async () => OverlayBackdrop.TryCreate(
-            await _screenCaptureService.CaptureScreenAsync(area.Region, area.Offset, area.Scaling, includeCursor: false),
-            area.Scaling,
-            OverlayBackdrop.DefaultToDisplay));
+        System.Threading.Tasks.Task.Run(async () =>
+        {
+            var pixels = await _screenCaptureService.CaptureScreenAsync(area.Region, area.Offset, area.Scaling, includeCursor: false);
+            // The UI thread waits for this copy too.
+            using var raised = UiPriority.RaiseFor();
+            return OverlayBackdrop.TryCreate(pixels, area.Scaling, OverlayBackdrop.DefaultToDisplay);
+        });
 
     /// <summary>
     /// The area the overlay will cover, worked out as <see cref="ConfigureWindowBounds"/> does from the screens another

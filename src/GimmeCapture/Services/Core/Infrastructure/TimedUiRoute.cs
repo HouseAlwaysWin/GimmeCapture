@@ -18,12 +18,14 @@ internal static class TimedUiRoute
     /// <param name="route">The question, run on the UI thread.</param>
     /// <param name="timeout">How long to wait for the UI thread to answer.</param>
     /// <param name="grace">How much longer to wait when the UI thread has started on the question by then.</param>
+    /// <param name="late">Whether a question the UI thread had not started on by then still runs once it gets to it.</param>
     /// <param name="timedOut">True when there was no answer: the result is then false, and a question the UI thread
-    /// had not started on is never run at all.</param>
+    /// had not started on is never run at all, unless <paramref name="late"/>.</param>
     /// <returns>The answer, or false without one. An exception the question throws is rethrown, wrapped in an
     /// <see cref="AggregateException"/>.</returns>
     public static bool Ask(
-        Func<Func<bool>, Task<bool>> invokeOnUi, Func<bool> route, TimeSpan timeout, TimeSpan grace, out bool timedOut)
+        Func<Func<bool>, Task<bool>> invokeOnUi, Func<bool> route, TimeSpan timeout, TimeSpan grace, out bool timedOut,
+        bool late = false)
     {
         int state = Pending;
         Task<bool> answer = invokeOnUi(() =>
@@ -35,7 +37,7 @@ internal static class TimedUiRoute
             return answer.Result;
         }
 
-        if (Interlocked.CompareExchange(ref state, Abandoned, Pending) == Pending)
+        if (late ? Volatile.Read(ref state) == Pending : Interlocked.CompareExchange(ref state, Abandoned, Pending) == Pending)
         {
             timedOut = true;
             return false;

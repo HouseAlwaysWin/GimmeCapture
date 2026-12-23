@@ -58,7 +58,7 @@ internal static class UiThreadStallMonitor
         // pumps is measured from here: a slow start-up included.
         PostProbeOrReportOngoing(generation, forInput: false);
 
-        var watchdog = new UiStallWatchdog(() => PostProbeOrReportOngoing(generation, forInput: false), _windowShown);
+        var watchdog = new UiStallWatchdog(() => OnBeat(generation), _windowShown);
         Volatile.Write(ref _running, new Running(watchdog, generation));
         watchdog.Start("UiStall watchdog");
     }
@@ -119,6 +119,14 @@ internal static class UiThreadStallMonitor
         {
             AppLog.Debug("UiStall.Input", ex);
         }
+    }
+
+    // The watchdog's thread. The overlay first: it is what the user is stuck under, and the report writes to a file.
+    private static void OnBeat(long generation)
+    {
+        long now = Stopwatch.GetTimestamp();
+        StuckOverlayGuard.Shared.Beat(Probe.Waiting(now), Stopwatch.GetElapsedTime(0, now));
+        PostProbeOrReportOngoing(generation, forInput: false);
     }
 
     private static void PostProbeOrReportOngoing(long generation, bool forInput)

@@ -1,3 +1,4 @@
+using System;
 using System.Diagnostics;
 
 namespace GimmeCapture.Services.Core.Infrastructure;
@@ -128,6 +129,15 @@ internal sealed class UiStallProbe
 
             _reportedSequence = _pendingSequence;
             return _posted;
+        }
+    }
+
+    /// <summary>How long the probe in flight has waited: how long the UI thread has not pumped for. Zero with none.</summary>
+    internal TimeSpan Waiting(long nowTimestamp)
+    {
+        lock (_gate)
+        {
+            return _pendingSequence == 0 ? TimeSpan.Zero : Stopwatch.GetElapsedTime(_posted.Timestamp, nowTimestamp);
         }
     }
 

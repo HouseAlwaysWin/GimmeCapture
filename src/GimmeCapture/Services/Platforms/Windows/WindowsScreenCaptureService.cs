@@ -68,6 +68,8 @@ public class WindowsScreenCaptureService : IScreenCaptureService
     {
         return await Task.Run(() =>
         {
+            // A frozen capture's overlay, on the UI thread, waits for this.
+            using var raised = UiPriority.RaiseFor();
             if (OperatingSystem.IsWindows())
             {
                 // Calculate physical pixels

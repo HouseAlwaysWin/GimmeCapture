@@ -148,6 +148,7 @@ public partial class SnipWindow : Window
     private SnipOverlayHotkeys? _llKeyboardFilterInputs;
     private SnipWindowViewModel? _llKeyboardFilterSource;
     private long _lastUiRouteTimeoutLogTicks;
+    private IDisposable? _stuckGuard; // while the overlay is watched, UI thread
 #if WINDOWS
     private Win32HotkeyThread? _llKeyboardThread;
 #endif
@@ -278,6 +279,8 @@ public partial class SnipWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        _stuckGuard?.Dispose();
+        _stuckGuard = null;
         if (IsWarmUp)
         {
             return;
@@ -417,22 +420,67 @@ public partial class SnipWindow : Window
     }
 
     // On the hook thread. The routing runs on the UI thread, which owns the view model; a key it does not get to
-    // within UiRouteTimeout goes to the focused app, and the routing will not act on it later.
+    // within UiRouteTimeout goes to the focused app, and the routing will not act on it later. The key that closes the
+    // overlay is kept for it instead, however late: dropped while the UI thread was slow, it left the overlay over the
+    // whole desktop with no way out.
     private bool RouteKeyOnUiThread(string keyStr, int vkCode, bool isKeyDown)
     {
+        bool closes = isKeyDown && IsCloseKey(keyStr);
         bool handled = TimedUiRoute.Ask(
             PostToUiThread,
-            () => HandleGlobalKeyboardEvent(keyStr, vkCode, isKeyDown),
+            () => _llKeyboardDelegate != null && HandleGlobalKeyboardEvent(keyStr, vkCode, isKeyDown),
             UiRouteTimeout,
             UiRouteGrace,
-            out bool timedOut);
+            out bool timedOut,
+            late: closes);
 
         if (timedOut)
         {
-            ReportUiRouteTimeout();
+            if (closes)
+            {
+                StuckOverlayGuard.Shared.CloseKeyUnanswered();
+            }
+
+            ReportUiRouteTimeout(kept: closes);
         }
 
-        return handled;
+        return handled || (timedOut && closes);
+    }
+
+    // On the hook thread, from the hotkeys as the filter was built for them.
+    private bool IsCloseKey(string keyStr) =>
+        string.Equals(keyStr, "Escape", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(keyStr, Volatile.Read(ref _llKeyboardFilterInputs)?.Close, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// UI thread, before the overlay is shown: should this thread get stuck under it, the overlay is taken off the screen
+    /// (<see cref="StuckOverlayGuard"/>).
+    /// </summary>
+    internal void GuardAgainstStuckUi()
+    {
+        if (OperatingSystem.IsWindows() && TryGetPlatformHandle()?.Handle is { } hwnd && hwnd != IntPtr.Zero)
+        {
+            _stuckGuard = StuckOverlayGuard.Shared.Watch(hwnd, () => OnUiThreadBack(hwnd));
+        }
+    }
+
+    // UI thread, back after the overlay was taken off the screen. The user has long gone on with something else, so a
+    // capture that had not begun is over; what runs on under the overlay gets it back.
+    private void OnUiThreadBack(IntPtr hwnd)
+    {
+        if (_stuckGuard == null)
+        {
+            return; // closed meanwhile
+        }
+
+        if (_viewModel is { } vm && (vm.IsTranslationMode || vm.RecState != RecordingState.Idle || vm.IsManualScrollActive))
+        {
+            Win32Helpers.UncloakWindow(hwnd);
+            GuardAgainstStuckUi();
+            return;
+        }
+
+        Close();
     }
 
     private static Task<bool> PostToUiThread(Func<bool> call)
@@ -452,7 +500,7 @@ public partial class SnipWindow : Window
         return answer.Task;
     }
 
-    private void ReportUiRouteTimeout()
+    private void ReportUiRouteTimeout(bool kept)
     {
         long now = Environment.TickCount64;
         if (now - _lastUiRouteTimeoutLogTicks < 10_000)
@@ -462,7 +510,8 @@ public partial class SnipWindow : Window
 
         _lastUiRouteTimeoutLogTicks = now;
         AppLog.Warning("SnipHook.UiTimeout",
-            $"The UI thread did not route an overlay hotkey within {UiRouteTimeout.TotalMilliseconds:F0} ms; the key went to the focused app.");
+            $"The UI thread did not route an overlay hotkey within {UiRouteTimeout.TotalMilliseconds:F0} ms; "
+            + (kept ? "the key closes the overlay once it does." : "the key went to the focused app."));
     }
     
     private bool IsPureModifierKey(string keyStr)

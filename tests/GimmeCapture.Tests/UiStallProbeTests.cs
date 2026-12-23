@@ -126,6 +126,19 @@ public sealed class UiStallProbeTests
     }
 
     [Fact]
+    public void AProbeInFlight_SaysHowLongTheUiThreadHasNotPumped()
+    {
+        var probe = new UiStallProbe();
+        Assert.Equal(TimeSpan.Zero, probe.Waiting(Timestamp(500)));
+
+        long posted = Post(probe, 1000);
+        Assert.Equal(1500, probe.Waiting(Timestamp(2500)).TotalMilliseconds, 1.0);
+
+        probe.Complete(posted);
+        Assert.Equal(TimeSpan.Zero, probe.Waiting(Timestamp(3000)));
+    }
+
+    [Fact]
     public void NothingInFlight_IsNoStall()
     {
         var probe = new UiStallProbe();

@@ -51,6 +51,13 @@
 
 ### 🛡️ Reliability
 
+- **A capture opened while the processor is busy no longer locks up the desktop.** The capture screen lies over every
+  monitor, and it waited for the processor in line with every other program: with all of them busy, a run's first capture
+  took 35 seconds to open and answered Esc after 6, with the mouse useless under it all the while. What you wait for now
+  goes ahead of other programs' work: under the same load the capture opens in 0.9 s and Esc closes it in under 0.1.
+- **A capture screen that stops answering gets out of the way.** Should the app hang all the same, the capture screen is
+  taken off the monitors after 5 seconds, or about 1 after you press Esc, and the mouse works again. An Esc pressed while
+  the app was slow is no longer lost either.
 - **Reset Defaults asks first.** One click on the button beside Video Editing reset the settings, and nothing undoes
   that: the hotkeys, Run On Startup, Use less memory and the AI Resources Path among them. It now asks, and No leaves
   every setting as it was.

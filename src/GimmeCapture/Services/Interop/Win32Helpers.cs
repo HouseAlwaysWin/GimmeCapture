@@ -462,6 +462,25 @@ public static class Win32Helpers
         SetWindowDisplayAffinity(hwnd, affinity);
     }
 
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int dwAttribute, ref int pvAttribute, int cbAttribute);
+
+    private const int DWMWA_CLOAK = 13;
+
+    /// <summary>
+    /// Takes one of the app's windows off the screen as if it were hidden, the mouse reaching what is under it, without a
+    /// message to its thread: from any thread, for a window whose own is stuck. False when Windows would not.
+    /// </summary>
+    public static bool CloakWindow(IntPtr hwnd) => SetCloaked(hwnd, 1);
+
+    /// <summary>Puts a window <see cref="CloakWindow"/> took off the screen back.</summary>
+    public static void UncloakWindow(IntPtr hwnd) => SetCloaked(hwnd, 0);
+
+    private static bool SetCloaked(IntPtr hwnd, int cloaked) =>
+        hwnd != IntPtr.Zero
+        && OperatingSystem.IsWindows()
+        && DwmSetWindowAttribute(hwnd, DWMWA_CLOAK, ref cloaked, sizeof(int)) == 0;
+
     // ---- Pointer position: which monitor the user is actually looking at ----
 
     /// <summary>

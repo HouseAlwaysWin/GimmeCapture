@@ -60,10 +60,11 @@ internal sealed class UiStallWatchdog
 
     /// <summary>
     /// Its own thread rather than a pool timer: a stalled UI thread is often waiting on the pool, which then has no thread
-    /// to spare for a timer either.
+    /// to spare for a timer either. At the UI thread's priority: what keeps that one from a processor must not keep this
+    /// one, which takes a stuck capture overlay off the screen (<see cref="StuckOverlayGuard"/>).
     /// </summary>
     internal void Start(string threadName) =>
-        new Thread(Run) { IsBackground = true, Name = threadName }.Start();
+        new Thread(Run) { IsBackground = true, Name = threadName, Priority = UiPriority.Level }.Start();
 
     internal void Stop()
     {

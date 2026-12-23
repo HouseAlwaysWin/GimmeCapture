@@ -49,6 +49,34 @@ public class TimedUiRouteTests
     }
 
     [Fact]
+    public void AQuestionAskedForLate_StillRuns_OnceTheUiThreadGetsToIt()
+    {
+        // The key that closes the overlay: dropped like the others, it left the overlay over the desktop for good.
+        Func<bool>? queued = null;
+        int routed = 0;
+
+        bool handled = TimedUiRoute.Ask(
+            call =>
+            {
+                queued = call;
+                return new TaskCompletionSource<bool>().Task;
+            },
+            () =>
+            {
+                Interlocked.Increment(ref routed);
+                return true;
+            },
+            Timeout, Grace, out bool timedOut, late: true);
+
+        Assert.False(handled);
+        Assert.True(timedOut);
+        Assert.Equal(0, routed);
+
+        Assert.True(queued!());
+        Assert.Equal(1, routed);
+    }
+
+    [Fact]
     public void AQuestionAlreadyRunningAtTheTimeout_GetsTheGraceToAnswer()
     {
         bool handled = TimedUiRoute.Ask(
