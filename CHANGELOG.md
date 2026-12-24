@@ -9,7 +9,7 @@
 
 ---
 
-## Unreleased
+## v0.76.0 - 2026-12-24
 
 ### 🎬 Video editing
 
