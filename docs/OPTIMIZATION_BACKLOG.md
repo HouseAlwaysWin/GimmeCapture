@@ -13,7 +13,7 @@ tool.
 ## Status
 
 - Batch 1 is on `main` with CI, Linux and CodeQL green. `verify.ps1`: 1600 passed, 0 failed, 22 skipped, coverage 44%.
-- Released as v0.76.1 on 2026-12-24 (9 entries), after v0.76.0 on 2026-12-24 (21 entries), v0.75.0 on 2026-11-09 (50 entries), v0.74.0 on 2026-11-06 (13 entries), v0.73.0 on 2026-11-05 (17 entries), v0.72.1 on 2026-11-04
+- Released as v0.77.0 on 2026-12-24 (9 entries), after v0.76.1 on 2026-12-24 (9 entries), v0.76.0 on 2026-12-24 (21 entries), v0.75.0 on 2026-11-09 (50 entries), v0.74.0 on 2026-11-06 (13 entries), v0.73.0 on 2026-11-05 (17 entries), v0.72.1 on 2026-11-04
   (2 entries: a pinned recording's seamless loop and its frame rate), v0.72.0 the same day (17 entries) and v0.71.0 on
   2026-11-03: `release.ps1` after the `docs/catalog/releases.md` entry went in as its own commit; `## Unreleased`
   starts over, and the CHANGELOG has none until the next change adds it. A tag pushed by hand fails

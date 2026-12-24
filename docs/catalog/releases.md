@@ -2,6 +2,14 @@
 
 This catalog summarizes released versions from `v0.1.0` onward based on repository tags and commit history.
 
+## v0.77.0 - 2026-12-24
+
+- **Translation** — a translation shows while it is being made, its text is never too small to read and can be made larger
+  or smaller, Chinese and Japanese stay inside their box in saved pictures, and the model stays loaded for ten minutes.
+  Hy-MT3 is the only model on offer: a setup that used a Gemma model has to download it once.
+- **Performance** — on Windows, the first capture after hours away and, from a hard disk, a run's first recording no longer
+  wait for memory and FFmpeg's files to be read back a little at a time.
+
 ## v0.76.1 - 2026-12-24
 
 - **Translation** — a long text is translated to its end, English names and values that are in the original stay in the
