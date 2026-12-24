@@ -56,9 +56,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         };
 
         await RecordAsync(
-            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: true, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: true, VideoCodec.H264));
 
         Assert.Equal("gdigrab", session.CaptureSourceName);
         await AssertSegmentAsync(path, session.SelectedEncoderName, expectedSize: (320, 240));
@@ -82,9 +81,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         };
 
         await RecordAsync(
-            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: true, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: true, VideoCodec.H264));
 
         Assert.Equal(CanDuplicate(0, 0, 320, 240) ? "ddagrab" : "gdigrab", session.CaptureSourceName);
         await AssertSegmentAsync(path, session.SelectedEncoderName, expectedSize: (320, 240));
@@ -106,9 +104,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         using var session = new LibavGdigrabMkvSession { PreferHardwareEncoder = false, UseWallClockPts = true, UseDesktopDuplication = false };
 
         await RecordAsync(
-            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: false, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, 0, 0, 320, 240, Fps, drawMouse: false, VideoCodec.H264));
 
         Assert.Equal(AVColorSpace.AVCOL_SPC_BT470BG, ReadColourSpace(path));
     }
@@ -182,9 +179,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         using var session = new LibavWgcMkvSession { PreferHardwareEncoder = false };
 
         await RecordAsync(
-            session.StartAsync(path, window.Handle, Fps, drawMouse: false, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, window.Handle, Fps, drawMouse: false, VideoCodec.H264));
 
         // WGC records the window as Windows draws it (its frame and display scaling included), made even.
         await AssertSegmentAsync(path, session.SelectedEncoderName, expectedSize: null);
@@ -199,9 +195,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         using var session = new LibavWgcCompositeMkvSession { PreferHardwareEncoder = false };
 
         await RecordAsync(
-            session.StartAsync(path, new[] { left.Handle, right.Handle }, Fps, drawMouse: false, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, new[] { left.Handle, right.Handle }, Fps, drawMouse: false, VideoCodec.H264));
 
         Assert.True(string.IsNullOrEmpty(session.LastWarningMessage), session.LastWarningMessage); // none skipped
         await AssertSegmentAsync(path, session.SelectedEncoderName, expectedSize: null);
@@ -235,9 +230,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         // Inside both windows: the crimson one is on top, on screen.
         above.EnsureOnTopAt(460, 330);
         await RecordAsync(
-            session.StartAsync(path, 300, 250, 320, 160, Fps, drawMouse: false, VideoCodec.H264),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, 300, 250, 320, 160, Fps, drawMouse: false, VideoCodec.H264));
 
         Assert.Equal("ddagrab", session.CaptureSourceName);
         AssertCentreIs(Color.SteelBlue, await LibavVideoFramePlayer.DecodeFrameAtAsync(path, 0.5, 320, 160), tolerance: 6);
@@ -252,9 +246,8 @@ public sealed class LibavRecordingSessionTests : IDisposable
         // Well inside the window, below its title bar.
         window.EnsureOnTopAt(460, 330);
         await RecordAsync(
-            session.StartAsync(path, 300, 250, 320, 160, Fps, drawMouse: false, VideoCodec.H265),
-            session.StopAsync,
-            () => session.LastErrorMessage);
+            session,
+            session.StartAsync(path, 300, 250, 320, 160, Fps, drawMouse: false, VideoCodec.H265));
 
         Assert.Equal("hevc_nvenc", session.SelectedEncoderName);
         Assert.Equal(expectedSource, session.CaptureSourceName);
@@ -328,15 +321,29 @@ public sealed class LibavRecordingSessionTests : IDisposable
         }
     }
 
-    private static async Task RecordAsync(Task<bool> start, Func<Task> stop, Func<string?> lastError)
+    // The recording runs from its first frame until the stop, so nothing in between may wait for the thread pool, which
+    // the full suite keeps busy: recordings of 1.5 s ran to 5 and 7. The start's own answer comes through the pool too, so
+    // the wait begins when the session shows that it records, on a thread that also makes the stop.
+    private static async Task RecordAsync(LibavRecordingSession session, Task<bool> start)
     {
-        // The recording runs until the stop, so nothing on the way there waits its turn: a delay in the thread pool, or
-        // a continuation for one of xUnit's busy threads, ran one recording to 7 s instead of 1.5 under the full suite.
-        Assert.True(await start.ConfigureAwait(false), $"did not start: {lastError()}");
-        await OwnThread.Delay(Length).ConfigureAwait(false);
-        await stop();
-        Assert.True(lastError() is null, $"the recording failed: {lastError()}");
+        Task stopped = await OwnThread.Run(() =>
+        {
+            while (!start.IsCompleted && !Records(session))
+            {
+                Thread.Sleep(5);
+            }
+
+            Thread.Sleep(Length);
+            return session.StopAsync();
+        });
+        await stopped;
+        Assert.True(await start, $"did not start: {session.LastErrorMessage}");
+        Assert.True(session.LastErrorMessage is null, $"the recording failed: {session.LastErrorMessage}");
     }
+
+    // The encoder is open, and for a region the capture too: the first frame is next.
+    private static bool Records(LibavRecordingSession session) =>
+        session is LibavGdigrabMkvSession region ? region.CaptureSourceName != null : session.SelectedEncoderName != null;
 
     private static async Task AssertSegmentAsync(string path, string? encoder, (int Width, int Height)? expectedSize)
     {
