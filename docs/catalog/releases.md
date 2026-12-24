@@ -2,6 +2,21 @@
 
 This catalog summarizes released versions from `v0.1.0` onward based on repository tags and commit history.
 
+## v0.76.0 - 2026-12-24
+
+- **Reliability** — a busy processor no longer locks the desktop under a capture or costs a recording its frames, a
+  capture screen that stops answering is taken off the monitors, F1, F3 and the text copy hotkey no longer disturb a
+  recording, and Reset Defaults asks first.
+- **Translation** — a new default model, Hy-MT3 1.8B, about half the download of TranslateGemma 4B and under the Apache
+  license; the Gemma models stay in the list, and a downloaded one stays selected.
+- **Video editing** — a compress can run on the NVIDIA GPU, and a video that cannot be read says so in the queue.
+- **Exports** — the sound comes with its picture to the millisecond, a piece at another speed keeps its sound where it
+  belongs, and a cut recording's GIF is made straight from the recording, sooner and smaller.
+- **Playback** — a pinned recording and the video editor's preview play through their cuts, the sound without a gap.
+- **Start-up** — opening the app's window no longer makes the next sign-in read the overlay's warm-up from the disk.
+- **Interface and licenses** — a new icon, plainer wording in the tray and the settings, the licenses shipped with the
+  app and each AI model's shown, and FFmpeg 8.1.4 without the DVD decryption library.
+
 ## v0.75.0 - 2026-11-09
 
 - **Video editing** — it has a window of its own, the batch queue beside its output settings, opened from a button in
