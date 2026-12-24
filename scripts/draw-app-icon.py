@@ -1,8 +1,9 @@
 """Draws the app's icon and writes it to src/GimmeCapture/Assets: app.ico, app_icon_256.png and app_icon_64.png.
 
 The corners of a capture selection around a lens with its shutter blades, in the theme's colours
-(Styles/GimmeTheme.axaml). Original artwork, drawn by this file alone. Below 48 pixels the blades are left out, and in
-app_icon_64.png too, which the tray and the title bar show at 16-24 pixels.
+(Styles/GimmeTheme.axaml). Original artwork, drawn by this file alone. Below 48 pixels the lens is larger and its blades are
+fewer, of one red and wider apart, and in app_icon_64.png too, which the tray and the title bar show at 16-24 pixels: the
+full drawing blurs into a red disc there.
 
     pip install pillow
     python scripts/draw-app-icon.py
@@ -35,14 +36,18 @@ def draw(small=False, ss=4):
     d = ImageDraw.Draw(base)
     disc = lambda r, f, o=None, w=0: d.ellipse(s(C - r, C - r, C + r, C + r), fill=f, outline=o, width=round(w * ss))
     # Selection corners, their outer corner clipped as the app's buttons are.
-    inset, arm, th, cut = (92, 268, 92, 62) if small else (128, 236, 58, 58)
+    inset, arm, th, cut = (56, 220, 84, 56) if small else (128, 236, 58, 58)
     for fx in (0, 1):
         for fy in (0, 1):
             m = [(inset + cut, inset), (inset + arm, inset), (inset + arm - th * .55, inset + th), (inset + cut + th * .42, inset + th),
                  (inset + th, inset + cut + th * .42), (inset + th, inset + arm - th * .55), (inset, inset + arm), (inset, inset + cut)]
             d.polygon(P([(1024 - x if fx else x, 1024 - y if fy else y) for x, y in m]), fill=RED)
     if small:
-        disc(236, SILVER); disc(190, BLACK); disc(150, RED); disc(58, BLACK)
+        disc(330, SILVER); disc(296, RED)
+        opening, rim = 128, 300
+        for i in range(6):
+            d.line(P([pol(opening, i * 60), pol(rim, i * 60 + 59)]), fill=BLACK, width=40 * ss)
+        d.polygon(P([pol(opening, i * 60) for i in range(6)]), fill=BLACK)
     else:
         disc(300, SILVER); disc(280, BLACK)
         # Eight shutter blades, light and dark in turn, each edge running from the opening to the rim.

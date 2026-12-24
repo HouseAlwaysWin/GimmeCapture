@@ -9,6 +9,13 @@
 
 ---
 
+## Unreleased
+
+### 🖥️ Interface
+
+- **The small icon shows the camera's shutter too.** On the taskbar, in the tray and in the title bar the lens was a ring
+  around a red dot, a different picture from the large icon.
+
 ## v0.77.0 - 2026-12-24
 
 ### 🌐 Translation
