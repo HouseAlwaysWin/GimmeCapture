@@ -59,6 +59,17 @@ namespace GimmeCapture.Services.Core.Infrastructure;
             private set => this.RaiseAndSetIfChanged(ref _currentButtonFontFamily, value);
         }
 
+        private FontFamily _currentCodeFontFamily;
+        /// <summary>
+        /// For text whose case matters, such as the file-name tokens {MM} (month) and {mm} (minute): Cinzel, the English
+        /// UI's face, draws lower case as small capitals. The language's own font follows for the words around them.
+        /// </summary>
+        public FontFamily CurrentCodeFontFamily
+        {
+            get => _currentCodeFontFamily;
+            private set => this.RaiseAndSetIfChanged(ref _currentCodeFontFamily, value);
+        }
+
         // Font Paths. The CJK fonts come from MappedFontCollection, which reads them in place rather than copying them.
         private const string CinzelSource = "avares://GimmeCapture/Assets/Fonts/Cinzel/Cinzel-VariableFont_wght.ttf#Cinzel";
         internal const string ChineseSource = Platforms.Avalonia.MappedFontCollection.KeyText + "#Noto Serif TC";
@@ -78,6 +89,7 @@ namespace GimmeCapture.Services.Core.Infrastructure;
         {
             _currentFontFamily = _fontEnglish;
             _currentButtonFontFamily = FontFamily.Parse(ButtonFontSources(Language.English));
+            _currentCodeFontFamily = FontFamily.Parse(CodeFontSources(Language.English));
             UpdateFont(Language.English);
         }
 
@@ -160,8 +172,12 @@ namespace GimmeCapture.Services.Core.Infrastructure;
             _ => $"{CinzelSource}, {JapaneseSource}, {ChineseSource}",
         };
 
+        /// <summary>The font sources behind <see cref="CurrentCodeFontFamily"/>: Windows' monospace, then Linux's.</summary>
+        internal static string CodeFontSources(Language lang) => $"Consolas, DejaVu Sans Mono, {ButtonFontSources(lang)}";
+
         private void UpdateFont(Language lang)
         {
+            CurrentCodeFontFamily = FontFamily.Parse(CodeFontSources(lang));
             CurrentButtonFontFamily = FontFamily.Parse(ButtonFontSources(lang));
             switch (lang)
             {

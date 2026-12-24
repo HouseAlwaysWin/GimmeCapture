@@ -9,14 +9,15 @@
             <TextBlock Text="GimmeCapture!!"
                        FontSize="24"
                        FontWeight="Bold"
-                       Foreground="{DynamicResource ThemeAccentBrush}"
+                       Foreground="{DynamicResource ThemeAccentTextBrush}"
                        HorizontalAlignment="Center"/>
             <TextBlock Text="{Binding CurrentVersionLabel, StringFormat={}{0}}"
                        Foreground="White"
                        HorizontalAlignment="Center"/>
             <TextBlock Text="The One Tool to Snip &amp; Record"
                        FontStyle="Italic"
-                       Foreground="{DynamicResource ThemeDeepBrush}"
+                       Foreground="#C0C0C0"
+                       Padding="6,0"
                        HorizontalAlignment="Center"/>
 
             <Border Background="#1A1A1A"
@@ -28,7 +29,7 @@
                 <StackPanel Spacing="10">
                     <TextBlock Text="{Binding [AvailableVersions], Source={x:Static services:LocalizationService.Instance}}"
                                FontWeight="SemiBold"
-                               Foreground="{DynamicResource ThemeAccentBrush}"/>
+                               Foreground="{DynamicResource ThemeAccentTextBrush}"/>
 
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
                         <TextBlock Grid.Row="0" Grid.Column="0"
@@ -62,7 +63,7 @@
                         <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="6">
                             <TextBlock Text="{Binding [LoadingReleaseList], Source={x:Static services:LocalizationService.Instance}}"
                                        IsVisible="{Binding IsLoadingReleases}"
-                                       Foreground="{DynamicResource ThemeAccentBrush}"/>
+                                       Foreground="{DynamicResource ThemeAccentTextBrush}"/>
                             <TextBlock Text="{Binding ReleaseLoadError}"
                                        IsVisible="{Binding HasReleaseLoadError}"
                                        Foreground="#FF8080"
@@ -81,7 +82,7 @@
 
                     <StackPanel IsVisible="{Binding UpdateService.IsDownloading}" Spacing="5" Margin="0,8,0,0">
                         <TextBlock Text="{Binding UpdateDownloadStageText}"
-                                   Foreground="{DynamicResource ThemeAccentBrush}"
+                                   Foreground="{DynamicResource ThemeAccentTextBrush}"
                                    FontSize="11"/>
                         <ProgressBar Value="{Binding UpdateService.DownloadProgress}"
                                      Height="4"

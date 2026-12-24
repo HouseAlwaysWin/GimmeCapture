@@ -48,7 +48,7 @@
                 <!-- Text -->
                 <TextBlock Text="GIMME UPDATE!!" 
                            FontFamily="avares://GimmeCapture/Assets/Fonts/Cinzel/Cinzel-VariableFont_wght.ttf#Cinzel, fonts:GimmeCapture#Noto Serif JP, fonts:GimmeCapture#Noto Serif TC"
-                           Foreground="{DynamicResource ThemeAccentBrush}"
+                           Foreground="{DynamicResource ThemeAccentTextBrush}"
                            FontWeight="Bold"
                            FontSize="22"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
@@ -75,7 +75,7 @@
                         Theme="{StaticResource GothicMetalButton}"
                         MinWidth="180" Height="48"
                         Padding="20,0"
-                        Foreground="#666666"
+                        Foreground="#A0A0A0"
                         Click="OnCancelClick"/>
 
                 <Button x:Name="UpdateButton" 

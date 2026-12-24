@@ -22,6 +22,18 @@
 - **A cancelled translation no longer comes back cut short.** The part made so far could be kept and shown for the same
   text during the next ten minutes. Picking another model also translates again instead of showing the last one's answer.
 
+### 🖥️ Interface
+
+- **The General tab fits its window.** Its explanations did not wrap and the style preview sat beside its settings, so the
+  page was wider than the window, in every language, and the language list ran off the edge.
+- **The translate toolbar can be read.** The language lists show the whole name, the arrow between them is an arrow, and
+  "translate all" has an icon of its own instead of the translate mode's.
+- **Red and grey text is easier to read.** Text in the theme colour is lightened until it stands out from the panels, and
+  explanations and the hints in empty fields are brighter.
+- **File-name tokens keep their case in English**, where {MM} (month) and {mm} (minute) looked the same.
+- **Corrected texts.** The AI folder's explanation in Modules was the text recognition model's; three Japanese labels had
+  wrong characters; an English button read "Download && Install".
+
 ## v0.76.0 - 2026-12-24
 
 ### 🎬 Video editing

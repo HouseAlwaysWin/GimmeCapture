@@ -32,7 +32,7 @@
                     <Border VerticalAlignment="Top" HorizontalAlignment="Left" Margin="8"
                             Background="#A0000000" CornerRadius="3" Padding="8,3">
                         <TextBlock Text="{Binding [CompressCompareCompressed], Source={x:Static services:LocalizationService.Instance}}"
-                                   Foreground="{DynamicResource ThemeAccentBrush}" FontSize="12"/>
+                                   Foreground="{DynamicResource ThemeAccentTextBrush}" FontSize="12"/>
                     </Border>
                 </Grid>
             </Border>

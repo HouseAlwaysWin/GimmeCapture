@@ -19,7 +19,7 @@
     <StackPanel Spacing="10" VerticalAlignment="Top">
         <TextBlock Text="{Binding [StylePreview], Source={x:Static services:LocalizationService.Instance}}" 
                    FontWeight="SemiBold" HorizontalAlignment="Center"/>
-        <Border Background="#1A1A1A" Width="550" Height="250" CornerRadius="4" 
+        <Border Background="#1A1A1A" MaxWidth="550" Height="250" CornerRadius="4" 
                 BorderBrush="#333333" BorderThickness="1" ClipToBounds="True">
             <Grid>
                 <!-- Mock Background -->

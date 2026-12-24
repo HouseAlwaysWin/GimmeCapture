@@ -43,7 +43,7 @@
 
             </StackPanel>
 
-            <TextBlock Text="{Binding [HotkeysActive], Source={x:Static services:LocalizationService.Instance}}" Foreground="{Binding ThemeColor, Converter={StaticResource ColorToBrushConverter}}" FontStyle="Italic" FontSize="11"/>
+            <TextBlock Text="{Binding [HotkeysActive], Source={x:Static services:LocalizationService.Instance}}" Foreground="{DynamicResource ThemeAccentTextBrush}" FontStyle="Italic" FontSize="11"/>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

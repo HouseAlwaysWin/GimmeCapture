@@ -30,4 +30,16 @@ public class ThemeColorPaletteTests
         // so it falls through to the default deep red.
         Assert.Equal(Color.Parse("#900000"), ThemeColorPalette.GetDeepColor(Color.Parse("#FF0000")));
     }
+
+    [Theory]
+    [InlineData("#D4AF37", "#D4AF37")]
+    [InlineData("#E0E0E0", "#E0E0E0")]
+    [InlineData("#E60012", "#EE5460")] // App.axaml's ThemeAccentTextColor, which shows until the settings load.
+    public void GetTextColor_LightensOnlyAnAccentTooDimForText(string accent, string text)
+    {
+        var color = ThemeColorPalette.GetTextColor(Color.Parse(accent));
+
+        Assert.Equal(Color.Parse(text), color);
+        Assert.True(ThemeColorPalette.ContrastWithPanel(color) >= 4.5);
+    }
 }

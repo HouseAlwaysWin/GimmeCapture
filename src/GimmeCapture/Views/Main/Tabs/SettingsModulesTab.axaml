@@ -11,8 +11,8 @@
                 <StackPanel Spacing="8">
                     <TextBlock Text="{Binding [AIResourcesPath], Source={x:Static services:LocalizationService.Instance}}"
                                FontWeight="SemiBold"
-                               Foreground="{DynamicResource ThemeAccentBrush}"/>
-                    <TextBlock Text="{Binding [ModuleOCRDescription], Source={x:Static services:LocalizationService.Instance}}"
+                               Foreground="{DynamicResource ThemeAccentTextBrush}"/>
+                    <TextBlock Text="{Binding [AIResourcesPathHint], Source={x:Static services:LocalizationService.Instance}}"
                                TextWrapping="Wrap"
                                Opacity="0.7"
                                FontSize="12"/>
@@ -33,7 +33,7 @@
                 <StackPanel Spacing="8">
                     <TextBlock Text="{Binding [OtherInstallsTitle], Source={x:Static services:LocalizationService.Instance}}"
                                FontWeight="SemiBold"
-                               Foreground="{DynamicResource ThemeAccentBrush}"/>
+                               Foreground="{DynamicResource ThemeAccentTextBrush}"/>
                     <TextBlock Text="{Binding OtherInstalls.Summary}"
                                TextWrapping="Wrap"
                                Opacity="0.7"
@@ -68,7 +68,7 @@
                             <Grid ColumnDefinitions="*, Auto">
                                 <StackPanel Grid.Column="0" Spacing="5">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeAccentBrush}"/>
+                                        <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource ThemeAccentTextBrush}"/>
                                         <Border Background="{Binding IsInstalled, Converter={StaticResource StatusToColorConverter}}" CornerRadius="10" Padding="8,2" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="White" FontWeight="Bold"/>
                                         </Border>
@@ -77,7 +77,7 @@
                                     <HyperlinkButton Content="{Binding LicenseText}"
                                                      Command="{Binding OpenLicenseCommand}"
                                                      IsVisible="{Binding HasLicense}"
-                                                     Foreground="{DynamicResource ThemeAccentBrush}"
+                                                     Foreground="{DynamicResource ThemeAccentTextBrush}"
                                                      HorizontalAlignment="Left"
                                                      Padding="0"
                                                      FontSize="11"/>

@@ -426,6 +426,7 @@
   "StatusOCRNotReady": "OCR 資源未就緒 (下載失敗或取消)。",
   "StylePreview": "樣式預覽",
   "AIResourcesPath": "AI 資源路徑",
+  "AIResourcesPathHint": "下載的 AI 模型會存放在這個資料夾。",
   "TempDirectoryWatermark": "預設為程式目錄下的 Temp 資料夾",
   "AIDisabled": "AI 已停用",
   "AIDisabledTitle": "AI 已停用",

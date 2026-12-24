@@ -257,30 +257,30 @@
                                Foreground="#AAAAAA" FontSize="10" VerticalAlignment="Center" Margin="2,0,4,0"/>
                     <ComboBox ItemsSource="{Binding AvailableOCRLanguages}"
                               SelectedItem="{Binding SourceLanguage}"
-                              Width="100" Height="26" Padding="5,0"
+                              MinWidth="100" MaxWidth="240" Height="26" Padding="5,0" FontSize="12"
                               IsTextSearchEnabled="False"
                               Theme="{StaticResource {x:Type ComboBox}}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Converter={x:Static converters:EnumToLocalizedConverter.Instance}, ConverterParameter='OCRLang'}"/>
+                                <TextBlock Text="{Binding Converter={x:Static converters:EnumToLocalizedConverter.Instance}, ConverterParameter='OCRLang'}" TextTrimming="CharacterEllipsis"/>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </StackPanel>
                 
-                <Path Data="M4,11L8,15L12,11M12,9L8,5L4,9" Stroke="#444444" StrokeThickness="1" Width="12" Height="12" Margin="4,0" RenderTransform="rotate(-90deg)"/>
+                <PathIcon Data="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z" Foreground="#AAAAAA" Width="12" Height="12" Margin="6,0"/>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding [Output], Source={x:Static infra:LocalizationService.Instance}}" 
                                Foreground="#AAAAAA" FontSize="10" VerticalAlignment="Center" Margin="2,0,4,0"/>
                     <ComboBox ItemsSource="{Binding AvailableTranslationLanguages}"
                               SelectedItem="{Binding TargetLanguage}"
-                              Width="100" Height="26" Padding="5,0"
+                              MinWidth="100" MaxWidth="240" Height="26" Padding="5,0" FontSize="12"
                               IsTextSearchEnabled="False"
                               Theme="{StaticResource {x:Type ComboBox}}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Converter={x:Static converters:EnumToLocalizedConverter.Instance}, ConverterParameter='Lang'}"/>
+                                <TextBlock Text="{Binding Converter={x:Static converters:EnumToLocalizedConverter.Instance}, ConverterParameter='Lang'}" TextTrimming="CharacterEllipsis"/>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -293,7 +293,8 @@
                           Command="{Binding TranslateAllSelectionsCommand}"
                           IsVisible="{Binding IsTranslationMode}"
                           ToolTip.Tip="{Binding TranslateAllTooltip}">
-                <PathIcon Data="M12.87,15.07L10.33,12.56L10.36,12.53C12.1,10.59 13.34,8.36 14.07,6H17V4H10V2H8V4H1V6H12.17C11.5,7.92 10.44,9.75 9,11.35C8.07,10.32 7.3,9.19 6.69,8H4.69C5.42,9.63 6.42,11.17 7.67,12.56L2.58,17.58L4,19L9,14L12.11,17.11L12.87,15.07M18.5,10H16.5L12,22H14L15.12,19H19.87L21,22H23L18.5,10M15.88,17L17.5,12.67L19.12,17H15.88Z" Width="14" Height="14"/>
+                <!-- Play, not the translate glyph: that is the mode button's, a few buttons to the left. -->
+                <PathIcon Data="M8,5V19L19,12L8,5Z" Width="14" Height="14"/>
             </ToggleButton>
             <Button Theme="{StaticResource SnipButton}" FontSize="12" BorderThickness="1"
                     Command="{Binding ScanAllTextCommand}"

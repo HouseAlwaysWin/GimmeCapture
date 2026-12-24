@@ -102,7 +102,7 @@
                     <!-- With nothing queued, how to fill it. -->
                     <TextBlock Text="{Binding [CompressQueueHint], Source={x:Static services:LocalizationService.Instance}}"
                                IsVisible="{Binding !CompressQueueCount}"
-                               FontSize="12" Foreground="#9A9A9A" TextWrapping="Wrap" TextAlignment="Center"
+                               Classes="hint" TextAlignment="Center"
                                HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="440"/>
                     <ScrollViewer x:Name="QueueScroller" VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
                         <ItemsControl ItemsSource="{Binding CompressQueue}">
@@ -134,7 +134,7 @@
                                                                ToolTip.Tip="{Binding FileName}"
                                                                FontSize="12" VerticalAlignment="Center"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding StatusText}"
-                                                               Foreground="{DynamicResource ThemeAccentBrush}"
+                                                               Foreground="{DynamicResource ThemeAccentTextBrush}"
                                                                FontSize="11" VerticalAlignment="Center"
                                                                Margin="8,0,0,0"/>
                                                 </Grid>
@@ -274,7 +274,7 @@
             <DockPanel>
                 <TextBlock DockPanel.Dock="Top"
                            Text="{Binding [CompressSettingsGroup], Source={x:Static services:LocalizationService.Instance}}"
-                           FontSize="13" Foreground="{DynamicResource ThemeAccentBrush}"/>
+                           FontSize="13" Foreground="{DynamicResource ThemeAccentTextBrush}"/>
                 <ScrollViewer Padding="0,0,16,0">
                     <StackPanel Spacing="12" Margin="0,8,0,0">
 
@@ -393,7 +393,7 @@
                              plus deblock/grayscale toggles. Applied to every encode via the settings snapshot. -->
                         <StackPanel Spacing="8">
                             <TextBlock Text="{Binding [CompressFiltersGroup], Source={x:Static services:LocalizationService.Instance}}"
-                                       FontSize="12" Foreground="{DynamicResource ThemeAccentBrush}"/>
+                                       FontSize="12" Foreground="{DynamicResource ThemeAccentTextBrush}"/>
                             <DockPanel>
                                 <TextBlock Text="{Binding [CompressFilterDenoise], Source={x:Static services:LocalizationService.Instance}}"
                                            VerticalAlignment="Center" Margin="0,0,10,0"/>
