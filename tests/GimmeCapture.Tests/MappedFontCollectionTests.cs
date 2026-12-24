@@ -32,7 +32,7 @@ public sealed class MappedFontCollectionTests
 
         var memory = Assert.IsAssignableFrom<UnmanagedMemoryStream>(stream);
         Assert.True(memory.PositionPointer != null);
-        Assert.True(memory.Length > 10 * 1024 * 1024, $"{resource} is only {memory.Length} bytes.");
+        Assert.True(memory.Length > 5 * 1024 * 1024, $"{resource} is only {memory.Length} bytes.");
     }
 
     [Fact]
@@ -73,6 +73,20 @@ public sealed class MappedFontCollectionTests
         // Without it every font is copied again, silently: an Avalonia update that renames or reshapes the internal
         // Avalonia.Skia.SkiaTypeface lands here.
         Assert.NotNull(MappedFontCollection.SkiaTypefaceConstructor);
+    }
+
+    [Theory]
+    [InlineData(MappedFontCollection.ChineseResource, MappedFontCollection.ChineseFamily)]
+    [InlineData(MappedFontCollection.JapaneseResource, MappedFontCollection.JapaneseFamily)]
+    public void EachFont_IsDrawnInTheWeightTheUiAsksFor(string resource, string family)
+    {
+        // Google's variable fonts are drawn in their default weight whatever is asked for, and it is ExtraLight: the whole
+        // Chinese and Japanese UI was hairlines until v0.76.0. scripts/make-cjk-fonts.py makes these.
+        using var stream = FontsAssembly().GetManifestResourceStream(resource)!;
+        using var typeface = SkiaSharp.SKTypeface.FromStream(stream);
+
+        Assert.Equal(family, typeface.FamilyName);
+        Assert.Equal((int)SkiaSharp.SKFontStyleWeight.Normal, typeface.FontWeight);
     }
 
     [OptInFact("FONT_PROBE=1")]
@@ -116,7 +130,7 @@ public sealed class MappedFontCollectionTests
         Assert.Equal(0, differing);
     }
 
-    // In the weights the app uses: the variable font's one face is ExtraLight, so SemiBold and Bold are synthesized.
+    // In the weights the app uses: each font's one face is Regular, so SemiBold and Bold are synthesized.
     private static byte[] Draw(FontFamily family)
     {
         var lines = new StackPanel { Background = Brushes.Black };

@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- The app's CJK fonts, Noto Serif TC and JP (29.7 MB), as manifest resources of an assembly of their own, which
+  <!-- The app's CJK fonts, Noto Serif TC and JP (17.6 MB), as manifest resources of an assembly of their own, which
        MappedFontCollection loads by name and reads in place the first time a family is asked for. In GimmeCapture.dll
-       they made a 40 MB file that every start read whole: at sign-in the launcher reads the start's files from the disk
+       they made a file of up to 40 MB that every start read whole: at sign-in the launcher reads the start's files from the disk
        before it starts the app, and no start draws a character before its hotkeys work. The launcher leaves this file
        out and the app reads it after (ReadAhead.AfterStart). Resources only: no code, so nothing loads it but the fonts. -->
   <PropertyGroup>
@@ -19,7 +19,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The files stay with the app's other fonts and their licences (THIRD-PARTY-NOTICES.md). -->
+    <!-- The files stay with the app's other fonts and their licences (THIRD-PARTY-NOTICES.md). Regular, made from
+         the variable fonts by scripts/make-cjk-fonts.py: of a variable font only the default weight can be drawn, and
+         theirs is ExtraLight. -->
     <EmbeddedResource Include="..\GimmeCapture\Assets\Fonts\Noto_Serif_*\*.ttf"
                       LogicalName="GimmeCapture.Fonts.%(Filename)%(Extension)"
                       Link="Fonts\%(Filename)%(Extension)" />

@@ -13,11 +13,11 @@ using SkiaSharp;
 namespace GimmeCapture.Services.Platforms.Avalonia;
 
 /// <summary>
-/// The app's CJK fonts, Noto Serif TC and JP (16.8 and 12.9 MB), as the font collection <c>fonts:GimmeCapture</c>, read in
+/// The app's CJK fonts, Noto Serif TC and JP (10.0 and 7.7 MB), as the font collection <c>fonts:GimmeCapture</c>, read in
 /// place from the assembly that carries them, GimmeCapture.Fonts. A font loaded from avares:// goes through SkiaSharp's
-/// <c>SKTypeface.FromStream</c>, which copies the whole file into native memory: 17 MB of commit for the Chinese UI
+/// <c>SKTypeface.FromStream</c>, which copies the whole file into native memory: 10 MB of commit for the Chinese UI
 /// before a character was drawn, and as much again for the bold the UI draws, which Avalonia synthesizes from a copy of
-/// the font's stream (each font has one face, ExtraLight). Here each font is an <see cref="SKData"/> over its manifest
+/// the font's stream (each font has one face, Regular). Here each font is an <see cref="SKData"/> over its manifest
 /// resource, bytes in the assembly's file-backed image, and a synthetic face is another typeface over the same bytes, so
 /// nothing is copied. Avalonia.Skia's typeface wrapper is internal and is built by reflection; without it, or where the
 /// resource is not in memory already, a font is read through a stream, a copy, as avares:// did.
@@ -33,8 +33,8 @@ internal sealed class MappedFontCollection : FontCollectionBase
     internal const string FontsAssemblyName = "GimmeCapture.Fonts";
     internal const string ChineseFamily = "Noto Serif TC";
     internal const string JapaneseFamily = "Noto Serif JP";
-    internal const string ChineseResource = "GimmeCapture.Fonts.NotoSerifTC-VariableFont_wght.ttf";
-    internal const string JapaneseResource = "GimmeCapture.Fonts.NotoSerifJP-VariableFont_wght.ttf";
+    internal const string ChineseResource = "GimmeCapture.Fonts.NotoSerifTC-Regular.ttf";
+    internal const string JapaneseResource = "GimmeCapture.Fonts.NotoSerifJP-Regular.ttf";
 
     // Avalonia.Skia.SkiaTypeface(SKTypeface, FontSimulations): internal type, public constructor (Avalonia 12).
     internal static readonly ConstructorInfo? SkiaTypefaceConstructor =

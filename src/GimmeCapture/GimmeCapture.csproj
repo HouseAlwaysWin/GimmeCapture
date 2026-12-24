@@ -48,7 +48,7 @@
     <EmbeddedResource Remove="bin\**;obj\**;bin-*\**;obj-*\**" />
     <None Remove="bin\**;obj\**;bin-*\**;obj-*\**" />
     <!-- The CJK fonts are plain manifest resources of GimmeCapture.Fonts, read in place from that assembly's image
-         (MappedFontCollection): through avares:// SkiaSharp copied each whole file into native memory, 16.8 MB for
+         (MappedFontCollection): through avares:// SkiaSharp copied each whole file into native memory, 10 MB for
          Chinese. -->
     <AvaloniaResource Include="Assets\**" Exclude="Assets\Fonts\Noto_Serif_*\*.ttf" />
     <None Update="config.json">

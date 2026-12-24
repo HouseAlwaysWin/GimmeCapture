@@ -143,7 +143,7 @@ tool.
 - Done since batch 1, the user's pick: **CJK fonts copied whole into native memory** (from Idle, start-up and memory).
   Decompiled (ICSharpCode.Decompiler 7.1 from the local NuGet cache): avares:// fonts reach Avalonia.Skia's
   `TryCreateGlyphTypeface(Stream)`, `SKTypeface.FromStream`, and SkiaSharp turns the managed stream into an
-  `SKMemoryStream`, a copy of the whole file. Each font has one face, ExtraLight, so the SemiBold and Bold the UI uses are
+  `SKMemoryStream`, a copy of the whole file. Each font has one face (ExtraLight; Regular since 2026-12-24), so the SemiBold and Bold the UI uses are
   synthesized, and `FontCollectionBase.TryCreateSyntheticGlyphTypeface` makes the bold face from `TryGetStream` (the
   whole font into a `byte[]`) through the same copying call. Headless with Skia, Noto Serif TC: +16.9-17.2 MB of
   private bytes loaded, +36 MB once regular and bold text was drawn; Microsoft JhengHei, a system font DirectWrite maps,

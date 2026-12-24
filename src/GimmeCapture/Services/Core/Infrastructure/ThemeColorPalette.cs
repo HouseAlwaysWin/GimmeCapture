@@ -28,7 +28,7 @@ public static class ThemeColorPalette
     }
 
     // The panels text sits on (#1A1A1A), the lightest of the settings' backgrounds, and what text needs to read on them:
-    // 4.5:1 is WCAG's minimum, and the thin CJK fonts need a little more.
+    // 4.5:1 is WCAG's minimum, and the serif fonts' thin strokes need a little more.
     private static readonly Color Panel = Color.Parse("#1A1A1A");
     private const double MinimumTextContrast = 5;
 

@@ -824,8 +824,7 @@
         </Style>
     </Style>
 
-    <!-- An explanation under a setting. The CJK fonts draw everything in ExtraLight, so a mid grey reads far dimmer in
-         them than its contrast says. -->
+    <!-- An explanation under a setting: small serif text, whose thin strokes read dimmer than its contrast says. -->
     <Style Selector="TextBlock.hint">
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Foreground" Value="#C0C0C0"/>

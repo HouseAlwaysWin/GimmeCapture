@@ -30,6 +30,8 @@
   "translate all" has an icon of its own instead of the translate mode's.
 - **Red and grey text is easier to read.** Text in the theme colour is lightened until it stands out from the panels, and
   explanations and the hints in empty fields are brighter.
+- **Chinese and Japanese text is no longer hairline thin.** The fonts could only be drawn in their thinnest weight. They
+  are now in the normal one, and the two together are 12 MB smaller.
 - **File-name tokens keep their case in English**, where {MM} (month) and {mm} (minute) looked the same.
 - **Corrected texts.** The AI folder's explanation in Modules was the text recognition model's; three Japanese labels had
   wrong characters; an English button read "Download && Install".

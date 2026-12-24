@@ -91,7 +91,8 @@ licenses/                      # the licence texts every release carries (writte
 docs/                          # architecture roadmap, refactor plan, release catalog
 scripts/                       # verify.ps1, check-localization.ps1, ensure-ffmpeg-libs.ps1,
                                # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1,
-                               # draw-app-icon.py (writes the app's icon files), collect-licenses.py (writes licenses/)
+                               # draw-app-icon.py (writes the app's icon files), collect-licenses.py (writes licenses/),
+                               # make-cjk-fonts.py (the CJK fonts, from Google's variable ones)
 .github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml, ffmpeg.yml (builds the bundled FFmpeg)
 .github/dependabot.yml         # weekly GitHub Actions version bumps (not NuGet: see the file)
 release.ps1 / release.bat      # release automation (main branch only)

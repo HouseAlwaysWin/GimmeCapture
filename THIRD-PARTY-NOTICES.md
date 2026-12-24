@@ -81,6 +81,9 @@ GPLv3:
 | Noto Serif JP | SIL Open Font License 1.1 |
 | Inter | SIL Open Font License 1.1 |
 
+Noto Serif TC and JP are Regular (weight 400) instances of Google Fonts' variable fonts, made by
+`scripts/make-cjk-fonts.py`.
+
 ## AI models
 
 Local AI features (OCR, background removal, smart selection, translation) use models that are
