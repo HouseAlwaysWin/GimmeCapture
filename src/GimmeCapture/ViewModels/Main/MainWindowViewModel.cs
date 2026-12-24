@@ -261,9 +261,6 @@ public partial class MainWindowViewModel : ViewModelBase, ISnipWindowHost, ISnip
     public Func<string, string, bool, Task<bool>>? ConfirmAction { get; set; }
     /// <summary>Two-button Yes/No confirmation (no Cancel). Returns true on Yes.</summary>
     public Func<string, string, Task<bool>>? ConfirmYesNoAction { get; set; }
-
-    /// <summary>Asks whether the user agrees to a licence: title, message, and the address its link opens.</summary>
-    public Func<string, string, string, Task<bool>>? AgreeToTermsAction { get; set; }
     public Func<string, bool, Task<bool>>? ShowUpdateDialogAction { get; set; }
 
     public void CancelCaptureCountdown()

@@ -96,6 +96,3 @@ license, which the Modules tab names and links to:
 | SAM 2 | Smart selection | [Apache-2.0](https://github.com/facebookresearch/sam2/blob/main/LICENSE) |
 | PaddleOCR (as converted by RapidOCR) | Text recognition | [Apache-2.0](https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE) |
 | Hy-MT3 | Translation | [Apache-2.0](https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/main/LICENSE.txt) |
-| Gemma 3, TranslateGemma | Translation | [Gemma Terms of Use](https://ai.google.dev/gemma/terms), which the app asks you to agree to before the download |
-
-Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms.

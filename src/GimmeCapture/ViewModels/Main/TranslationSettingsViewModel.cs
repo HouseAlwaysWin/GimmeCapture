@@ -114,10 +114,7 @@ public class TranslationSettingsViewModel : ViewModelBase
 
     private ObservableCollection<LlamaModelOption> _availableLlamaModels = new(
     [
-        ToLlamaModelOption(AIModelCatalog.DefaultLlamaModelId),
-        ToLlamaModelOption("translategemma-4b-it"),
-        ToLlamaModelOption("gemma-3-4b-it-q4"),
-        ToLlamaModelOption("translategemma-12b-it")
+        ToLlamaModelOption(AIModelCatalog.DefaultLlamaModelId)
     ]);
     public ObservableCollection<LlamaModelOption> AvailableLlamaModels
     {
@@ -208,9 +205,6 @@ public class TranslationSettingsViewModel : ViewModelBase
         if (nextModels.Count == 0)
         {
             nextModels.Add(ToLlamaModelOption(AIModelCatalog.DefaultLlamaModelId));
-            nextModels.Add(ToLlamaModelOption("translategemma-4b-it"));
-            nextModels.Add(ToLlamaModelOption("gemma-3-4b-it-q4"));
-            nextModels.Add(ToLlamaModelOption("translategemma-12b-it"));
         }
 
         string nextSelectedModelId = LlamaModelId;

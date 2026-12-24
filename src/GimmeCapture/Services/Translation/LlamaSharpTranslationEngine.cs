@@ -165,7 +165,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         string sourceLangName = ResolveSourceLanguageForPrompt(text, sourceLang);
         // Hy-MT and TranslateGemma, made for translating, have prompts of their own. Every other model gets the instructions
         // inside its own chat template: handed bare text, an instruction-tuned model continues it rather than following it.
-        // Hy-MT goes by the file that is loaded and is asked first: a custom model can be loaded under any preset's name.
+        // Both go by the file that is loaded: a custom model is loaded under a preset's name.
         bool isHyMt = HyMtPrompt.IsHyMtModel(_loadedModelPath);
         bool isTranslationModel = isHyMt || IsTranslateGemmaModel();
         string? chatTemplate = _chatTemplate;
@@ -897,13 +897,9 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         _ => "Traditional Chinese"
     };
 
+    /// <summary>TranslateGemma is no longer on offer, but a model file of the user's own can be one.</summary>
     private bool IsTranslateGemmaModel()
-    {
-        return _settingsService.Settings.LlamaModelId.Contains(
-                "translategemma",
-                StringComparison.OrdinalIgnoreCase)
-            || (_loadedModelPath?.Contains("translategemma", StringComparison.OrdinalIgnoreCase) ?? false);
-    }
+        => _loadedModelPath?.Contains("translategemma", StringComparison.OrdinalIgnoreCase) ?? false;
 
     private static string GetSourceLanguageCode(string text, OCRLanguage lang) => lang switch
     {

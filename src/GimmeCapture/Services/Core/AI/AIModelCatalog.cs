@@ -35,18 +35,11 @@ public readonly record struct OcrModelPackage(
     ArtifactDescriptor Dictionary);
 
 /// <summary>The licence a module's models are under, and where it can be read.</summary>
-/// <param name="AskFirst">Whether using the models takes agreeing to it, so the app asks before the download.</param>
-public readonly record struct AIModelLicense(string Name, string Url, bool AskFirst = false);
+public readonly record struct AIModelLicense(string Name, string Url);
 
 public sealed class AIModelCatalog
 {
     public const string DefaultLlamaModelId = "hy-mt3-1.8b";
-
-    /// <summary>The default until 2026-12-23. AppSettingsService moves a config off it when it was never downloaded.</summary>
-    internal const string PreviousDefaultLlamaModelId = "translategemma-4b-it";
-
-    private static readonly AIModelLicense GemmaTerms =
-        new("Gemma Terms of Use", "https://ai.google.dev/gemma/terms", AskFirst: true);
 
     // The first one is what a picker falls back to. A download names the exact revision where the repository could still
     // change the file: the hash would then fail every download.
@@ -60,31 +53,11 @@ public sealed class AIModelCatalog
             "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
             1_348_432_160,
             new("Apache License 2.0", "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/main/LICENSE.txt")),
-        DownloadablePreset(
-            PreviousDefaultLlamaModelId,
-            "TranslateGemma 4B IT (Q4)",
-            "https://huggingface.co/SandLogicTechnologies/translategemma-4b-it-GGUF/resolve/main/translategemma-4b_Q4_K_M.gguf?download=true",
-            "translategemma-4b_Q4_K_M.gguf",
-            "526747309109c016db547c6fc1c7b0c9c286b5e7a7556827b5419fd9543a09cd",
-            2_489_909_312,
-            GemmaTerms),
-        DownloadablePreset(
-            "gemma-3-4b-it-q4",
-            "Gemma 3 4B IT (Q4)",
-            "https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q4_K_M.gguf?download=true",
-            "google_gemma-3-4b-it-Q4_K_M.gguf",
-            "4996030242583a40aa151ff93f49ed787ac8c25e4120c3ae4588b2e2a7d1ae94",
-            2_489_758_112,
-            GemmaTerms),
-        DownloadablePreset(
-            "translategemma-12b-it",
-            "TranslateGemma 12B IT (Q4)",
-            "https://huggingface.co/bullerwins/translategemma-12b-it-GGUF/resolve/main/translategemma-12b-it-Q4_K_M.gguf?download=true",
-            "translategemma-12b-it-Q4_K_M.gguf",
-            "9196d728812afbf5efc10b539298585725edc3a4ecc092c22fdde5bbaf41879e",
-            7_300_793_664,
-            GemmaTerms),
         new("gemma-4-placeholder", "Gemma4 (custom file)", null, true, false, null),
+        // On offer until 2026-12-24: Hy-MT3 is smaller, faster and translates better.
+        DeprecatedPreset("translategemma-4b-it", "TranslateGemma 4B IT (Q4)"),
+        DeprecatedPreset("gemma-3-4b-it-q4", "Gemma 3 4B IT (Q4)"),
+        DeprecatedPreset("translategemma-12b-it", "TranslateGemma 12B IT (Q4)"),
         DeprecatedPreset("gemma-4-E4B", "Gemma 4 E4B IT (Q4)"),
         DeprecatedPreset("qwen3-1.7b-instruct-q4", "Qwen3 1.7B Instruct (Q4)"),
         DeprecatedPreset("qwen3-4b-instruct-q4", "Qwen3 4B Instruct (Q4)"),

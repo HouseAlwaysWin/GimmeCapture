@@ -253,35 +253,7 @@ public partial class MainWindowViewModel
             selectedId = _settingsService.Settings.LlamaModelId;
         }
 
-        if (!await AgreesToTermsAsync(AIModelCatalog.LicenseOf(type, selectedId)))
-        {
-            return;
-        }
-
         await _moduleInstallCoordinator.InstallAsync(type, selectedId);
-    }
-
-    // The licences agreed to in this run, so a retry or a second model under the same terms does not ask again.
-    private readonly HashSet<string> _termsAgreedTo = new();
-
-    /// <summary>
-    /// Asks before a download whose licence takes agreeing to. With no window to ask in, the answer is no.
-    /// </summary>
-    internal async Task<bool> AgreesToTermsAsync(AIModelLicense license)
-    {
-        if (!license.AskFirst || _termsAgreedTo.Contains(license.Url))
-        {
-            return true;
-        }
-
-        bool agrees = AgreeToTermsAction is { } ask
-            && await ask(license.Name, string.Format(Localization["ModelTermsPrompt"], license.Name), license.Url);
-        if (agrees)
-        {
-            _termsAgreedTo.Add(license.Url);
-        }
-
-        return agrees;
     }
 
     private async Task CancelModuleAsync(string type)

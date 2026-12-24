@@ -95,11 +95,9 @@ Translation mode is designed for fast OCR-to-translation workflows on desktop UI
 
 ### Curated local translation models
 
-The current user-facing local translation model list is:
+- **Hy-MT3 1.8B** (1.35 GB to download)
 
-- **Hy-MT3 1.8B**: the default and recommended model, the smallest download (1.35 GB)
-- **TranslateGemma 4B** and **TranslateGemma 12B**: larger alternatives
-- **Gemma 3 4B**: stable general fallback
+The Gemma models left the list after v0.76.1. A GGUF file of your own can be used instead: Settings, Translation.
 
 ## Compress
 

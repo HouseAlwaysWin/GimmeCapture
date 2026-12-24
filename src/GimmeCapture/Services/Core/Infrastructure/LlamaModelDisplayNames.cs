@@ -13,9 +13,6 @@ public static class LlamaModelDisplayNames
     public static string Get(string modelId) => modelId switch
     {
         "hy-mt3-1.8b" => "Hy-MT3 1.8B",
-        "translategemma-4b-it" => "TranslateGemma 4B",
-        "gemma-3-4b-it-q4" => "Gemma 3 4B",
-        "translategemma-12b-it" => "TranslateGemma 12B (Experimental)",
         _ => modelId
     };
 }

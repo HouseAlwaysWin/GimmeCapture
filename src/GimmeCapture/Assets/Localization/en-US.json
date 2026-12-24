@@ -600,7 +600,5 @@
   "BlurStrengthStrongTip": "Strong blur",
   "OpenLicenses": "Licenses",
   "LicenseNotice": "© HouseAlwaysWin. Free software under the GNU General Public License, version 3. It comes with no warranty.",
-  "ModuleLicense": "License: {0}",
-  "AgreeAndDownload": "Agree and Download",
-  "ModelTermsPrompt": "This model is provided by Google under the {0}. They also list what it may not be used for.\n\nDownloading it means you agree to them:"
+  "ModuleLicense": "License: {0}"
 }

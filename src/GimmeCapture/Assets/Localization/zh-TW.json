@@ -600,7 +600,5 @@
   "BlurStrengthStrongTip": "強烈模糊",
   "OpenLicenses": "授權條款",
   "LicenseNotice": "© HouseAlwaysWin。本程式是自由軟體，以 GNU 通用公共授權條款第 3 版釋出，不提供任何擔保。",
-  "ModuleLicense": "授權：{0}",
-  "AgreeAndDownload": "同意並下載",
-  "ModelTermsPrompt": "這個模型由 Google 依「{0}」提供，條款中也列出禁止的用途。\n\n下載即表示您同意這份條款："
+  "ModuleLicense": "授權：{0}"
 }

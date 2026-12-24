@@ -55,7 +55,7 @@ public sealed class ModuleVariantSaveTests
         int savesOnOpen = persistence.SavesStarted;
 
         var llama = viewModel.Modules.Single(m => m.Name == "Llama Models");
-        string pick = llama.Variants!.First(variant => variant != llama.SelectedVariant);
+        const string pick = "another-model"; // the list has one model for now
         llama.SelectedVariant = pick;
         await persistence.WaitForSavesStartedAsync(savesOnOpen + 1);
 

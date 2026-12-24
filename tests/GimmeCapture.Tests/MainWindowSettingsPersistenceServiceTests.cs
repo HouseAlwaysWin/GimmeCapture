@@ -201,41 +201,36 @@ public class MainWindowSettingsPersistenceServiceTests
         Assert.Equal(AppSettingsService.CurrentConfigVersion, settingsService.Settings.ConfigVersion);
     }
 
-    // The old default moves to the new one only where that leaves nobody without the model they have.
+    // The Gemma models are no longer on offer. A downloaded one, or a model folder of the user's own, changes nothing: the
+    // setting names the preset, and a file of their own loads whichever that is.
     [Theory]
-    [InlineData(11, false, "", "hy-mt3-1.8b")]
-    [InlineData(11, true, "", "translategemma-4b-it")] // downloaded
-    [InlineData(11, false, "D:\\\\Models", "translategemma-4b-it")] // a model of their own
-    [InlineData(12, false, "", "translategemma-4b-it")] // picked since
-    public void LoadSync_MovesOffTheOldDefaultTranslationModel_UnlessItIsInUse(
-        int version, bool downloaded, string customPath, string expected)
+    [InlineData(9, "translategemma-12b-it", "")]
+    [InlineData(11, "translategemma-4b-it", "")]
+    [InlineData(12, "translategemma-4b-it", "")]
+    [InlineData(12, "gemma-3-4b-it-q4", "")]
+    [InlineData(12, "translategemma-12b-it", "D:\\\\Models")]
+    [InlineData(12, "hy-mt3-1.8b", "")]
+    public void LoadSync_MovesOffTheGemmaModels(int version, string modelId, string customPath)
     {
         string tempDir = Path.Combine(Path.GetTempPath(), "GimmeCapture.Tests", Guid.NewGuid().ToString("N"));
-        string aiDir = Path.Combine(tempDir, "AI");
-        string models = Path.Combine(aiDir, "llm", "models");
-        Directory.CreateDirectory(models);
+        Directory.CreateDirectory(tempDir);
         try
         {
-            if (downloaded)
-            {
-                File.WriteAllText(Path.Combine(models, "translategemma-4b_Q4_K_M.gguf"), "dummy");
-            }
-
             File.WriteAllText(
                 Path.Combine(tempDir, "config.json"),
                 $$"""
                 {
                   "ConfigVersion": {{version}},
-                  "LlamaModelId": "translategemma-4b-it",
-                  "LlamaCustomModelPath": "{{customPath}}",
-                  "AIResourcesDirectory": {{System.Text.Json.JsonSerializer.Serialize(aiDir)}}
+                  "LlamaModelId": "{{modelId}}",
+                  "LlamaCustomModelPath": "{{customPath}}"
                 }
                 """);
             var settingsService = new AppSettingsService(tempDir);
 
             settingsService.LoadSync();
 
-            Assert.Equal(expected, settingsService.Settings.LlamaModelId);
+            Assert.Equal("hy-mt3-1.8b", settingsService.Settings.LlamaModelId);
+            Assert.Equal(customPath.Replace("\\\\", "\\"), settingsService.Settings.LlamaCustomModelPath);
         }
         finally
         {

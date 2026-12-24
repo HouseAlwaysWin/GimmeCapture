@@ -29,11 +29,11 @@ public sealed class AIResourceServiceInstallerTests : IDisposable
     [Fact]
     public async Task EnsureLlamaModelAsync_WhenPresetAlreadyExists_DoesNotDownload()
     {
-        var modelPath = _sut.GetLlamaModelPathById("translategemma-4b-it");
+        var modelPath = _sut.GetLlamaModelPathById(AIModelCatalog.DefaultLlamaModelId);
         Directory.CreateDirectory(Path.GetDirectoryName(modelPath)!);
         File.WriteAllText(modelPath, "existing");
 
-        var result = await _sut.EnsureLlamaModelAsync("translategemma-4b-it");
+        var result = await _sut.EnsureLlamaModelAsync(AIModelCatalog.DefaultLlamaModelId);
 
         Assert.True(result);
         _downloader.Verify(
@@ -103,11 +103,11 @@ public sealed class AIResourceServiceInstallerTests : IDisposable
     [Fact]
     public void RemoveLlamaModelPreset_WhenPresetExists_DeletesFile()
     {
-        var modelPath = _sut.GetLlamaModelPathById("translategemma-4b-it");
+        var modelPath = _sut.GetLlamaModelPathById(AIModelCatalog.DefaultLlamaModelId);
         Directory.CreateDirectory(Path.GetDirectoryName(modelPath)!);
         File.WriteAllText(modelPath, "existing");
 
-        var result = _sut.RemoveLlamaModelPreset("translategemma-4b-it");
+        var result = _sut.RemoveLlamaModelPreset(AIModelCatalog.DefaultLlamaModelId);
 
         Assert.True(result);
         Assert.False(File.Exists(modelPath));

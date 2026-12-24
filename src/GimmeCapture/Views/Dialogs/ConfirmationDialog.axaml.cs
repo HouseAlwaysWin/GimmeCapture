@@ -41,16 +41,6 @@ namespace GimmeCapture.Views.Dialogs
             set => SetValue(DialogMessageProperty, value);
         }
 
-        public static readonly StyledProperty<string> LinkUrlProperty =
-            AvaloniaProperty.Register<ConfirmationDialog, string>(nameof(LinkUrl), defaultValue: "");
-
-        /// <summary>An address shown as a link under the message; none when empty.</summary>
-        public string LinkUrl
-        {
-            get => GetValue(LinkUrlProperty);
-            set => SetValue(LinkUrlProperty, value);
-        }
-
         public static readonly StyledProperty<ConfirmationMode> ModeProperty =
             AvaloniaProperty.Register<ConfirmationDialog, ConfirmationMode>(nameof(Mode), defaultValue: ConfirmationMode.YesNoCancel);
 
@@ -137,27 +127,6 @@ namespace GimmeCapture.Views.Dialogs
             }
             await dialog.ShowDialog(owner);
             return dialog.Result;
-        }
-
-        /// <summary>Asks whether the user agrees to a licence, with a link to it. Anything but the first button is no.</summary>
-        public static async Task<bool> ShowTerms(Window owner, string title, string message, string url)
-        {
-            var dialog = new ConfirmationDialog
-            {
-                DialogTitle = title,
-                DialogMessage = message,
-                LinkUrl = url,
-                Mode = ConfirmationMode.YesNo
-            };
-            dialog.PrimaryButtonText = LocalizationService.Instance["AgreeAndDownload"];
-            await dialog.ShowDialog(owner);
-            return dialog.Result == ConfirmationResult.Yes;
-        }
-
-        private void OnLinkClick(object? sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            AppLicenses.OpenInShell(LinkUrl, "ConfirmationDialog.OpenLink");
         }
 
         private void OnYesClick(object? sender, RoutedEventArgs e)

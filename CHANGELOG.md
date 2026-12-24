@@ -21,6 +21,9 @@
   a paragraph ran out of its box in one line, across the picture.
 - **"Copy Translation" copies.** Chosen by right-clicking the text itself, it copied nothing. A box also has a copy button.
 - **Resizing a box fits the text to it again,** and a box that is not translated yet can be seen on a light page.
+- **The three Gemma models are no longer on offer.** Hy-MT3 is smaller, faster and translates better. A setup that used one
+  of them moves to Hy-MT3, which has to be downloaded once (1.35 GB). A Gemma file already downloaded is left alone, in
+  `llm\models` of the AI folder, and may be deleted. A model file of your own still works, a Gemma one included.
 
 ## v0.76.1 - 2026-12-24
 

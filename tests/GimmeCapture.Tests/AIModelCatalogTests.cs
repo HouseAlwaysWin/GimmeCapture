@@ -14,15 +14,14 @@ public class AIModelCatalogTests
         var ids = presets.Select(x => x.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         Assert.Contains("hy-mt3-1.8b", ids);
-        Assert.Contains("translategemma-4b-it", ids);
-        Assert.Contains("gemma-3-4b-it-q4", ids);
-        Assert.Contains("translategemma-12b-it", ids);
-        Assert.Equal(4, ids.Count);
-        Assert.DoesNotContain("gemma-4-placeholder", ids);
+        Assert.Single(ids);
     }
 
     [Theory]
     [InlineData("gemma-4-placeholder", "gemma-4-placeholder")]
+    [InlineData("translategemma-4b-it", AIModelCatalog.DefaultLlamaModelId)]
+    [InlineData("gemma-3-4b-it-q4", AIModelCatalog.DefaultLlamaModelId)]
+    [InlineData("translategemma-12b-it", AIModelCatalog.DefaultLlamaModelId)]
     [InlineData("qwen3-1.7b-instruct-q4", AIModelCatalog.DefaultLlamaModelId)]
     [InlineData("unknown-model", AIModelCatalog.DefaultLlamaModelId)]
     public void NormalizeLlamaModelId_UsesPresetMetadata(string sourceId, string expectedId)

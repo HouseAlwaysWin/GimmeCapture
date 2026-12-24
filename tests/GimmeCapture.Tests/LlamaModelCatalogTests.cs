@@ -16,7 +16,7 @@ public class LlamaModelCatalogTests : IDisposable
 
         _settings = new AppSettingsService(_baseDir);
         _settings.Settings.AIResourcesDirectory = Path.Combine(_baseDir, "AI");
-        _settings.Settings.LlamaModelId = "translategemma-4b-it";
+        _settings.Settings.LlamaModelId = AIModelCatalog.DefaultLlamaModelId;
 
         var pathService = new AIPathService(_settings);
         var downloader = new AIModelDownloader();
@@ -29,11 +29,7 @@ public class LlamaModelCatalogTests : IDisposable
         var presets = _sut.GetDownloadableLlamaModelPresets();
         var ids = presets.Select(x => x.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        Assert.Contains("hy-mt3-1.8b", ids);
-        Assert.Contains("translategemma-4b-it", ids);
-        Assert.Contains("gemma-3-4b-it-q4", ids);
-        Assert.Contains("translategemma-12b-it", ids);
-        Assert.Equal(4, ids.Count);
+        Assert.Equal(["hy-mt3-1.8b"], ids);
         Assert.All(presets, preset =>
         {
             Assert.True(preset.IsSelectable);
@@ -58,15 +54,13 @@ public class LlamaModelCatalogTests : IDisposable
     [Fact]
     public void GetInstalledLlamaModelPresets_ShouldOnlyReturnExistingFiles()
     {
-        var translateGemmaPath = _sut.GetLlamaModelPathById("translategemma-4b-it");
-        Directory.CreateDirectory(Path.GetDirectoryName(translateGemmaPath)!);
-        File.WriteAllText(translateGemmaPath, "dummy");
+        Assert.Empty(_sut.GetInstalledLlamaModelPresets());
 
-        var installed = _sut.GetInstalledLlamaModelPresets();
-        var ids = installed.Select(x => x.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var modelPath = _sut.GetLlamaModelPathById(AIModelCatalog.DefaultLlamaModelId);
+        Directory.CreateDirectory(Path.GetDirectoryName(modelPath)!);
+        File.WriteAllText(modelPath, "dummy");
 
-        Assert.Contains("translategemma-4b-it", ids);
-        Assert.DoesNotContain("gemma-3-4b-it-q4", ids);
+        Assert.Equal(AIModelCatalog.DefaultLlamaModelId, Assert.Single(_sut.GetInstalledLlamaModelPresets()).Id);
     }
 
     public void Dispose()
