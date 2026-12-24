@@ -53,7 +53,7 @@ public class ResourceUseGateTests
     }
 
     [Fact]
-    public async Task TryBeginExclusive_WaitsForAnInFlightUseToFinish()
+    public Task TryBeginExclusive_WaitsForAnInFlightUseToFinish() => OwnThread.Run(() =>
     {
         // The crash: exclusive access is "dispose the sessions", so it must never start while an inference holds them.
         var gate = new ResourceUseGate();
@@ -66,13 +66,12 @@ public class ResourceUseGateTests
             return acquired;
         });
 
-        var finished = await Task.WhenAny(exclusive, OwnThread.Delay(Settle));
-        Assert.False(finished == exclusive, "exclusive access started while a use was still in flight");
+        Assert.False(EndsWithin(exclusive, Settle), "exclusive access started while a use was still in flight");
 
         use.Dispose();
 
-        Assert.True(await exclusive.WaitAsync(Timeout));
-    }
+        Assert.True(EndsWithin(exclusive, Timeout) && exclusive.Result);
+    });
 
     [Fact]
     public async Task BeginUse_BlocksWhileExclusiveIsHeld()
@@ -96,7 +95,7 @@ public class ResourceUseGateTests
     }
 
     [Fact]
-    public async Task TryBeginExclusive_IsMutuallyExclusive()
+    public Task TryBeginExclusive_IsMutuallyExclusive() => OwnThread.Run(() =>
     {
         var gate = new ResourceUseGate();
         Assert.True(gate.TryBeginExclusive(Timeout, out var first));
@@ -108,13 +107,12 @@ public class ResourceUseGateTests
             return acquired;
         });
 
-        var finished = await Task.WhenAny(second, OwnThread.Delay(Settle));
-        Assert.False(finished == second);
+        Assert.False(EndsWithin(second, Settle));
 
         first!.Dispose();
 
-        Assert.True(await second.WaitAsync(Timeout));
-    }
+        Assert.True(EndsWithin(second, Timeout) && second.Result);
+    });
 
     [Fact]
     public async Task TryBeginExclusive_TimesOut_AndLeavesTheGateUsable()
@@ -147,18 +145,19 @@ public class ResourceUseGateTests
         again!.Dispose();
     }
 
+    // On a thread of its own from start to finish. The swap gives up after its timeout, and that ran out while the test,
+    // resuming on the pool after an await, waited for a thread there under the full suite's load: the use it had to end
+    // was still going, with nothing wrong with the gate.
     [Fact]
-    public async Task ExclusiveAccess_TakesPriorityOverNewUses()
+    public Task ExclusiveAccess_TakesPriorityOverNewUses() => OwnThread.Run(() =>
     {
         // Without writer preference a steady stream of captures could starve the swap indefinitely.
         var gate = new ResourceUseGate();
         var firstUse = gate.BeginUse();
 
-        var exclusiveStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var exclusive = OwnThread.Run(() =>
         {
             bool acquired = gate.TryBeginExclusive(Timeout, out var scope);
-            exclusiveStarted.TrySetResult();
             Thread.Sleep(50);
             scope?.Dispose();
             return acquired;
@@ -166,9 +165,7 @@ public class ResourceUseGateTests
 
         // The exclusive waiter claims the gate before a new use arrives. A fixed 150 ms pause stood in for that, and
         // under the full suite's load it was not enough: the waiter's thread had not run yet, and the use went in.
-        Assert.True(
-            await OwnThread.Run(() => SpinWait.SpinUntil(() => gate.IsExclusiveClaimed, Timeout)),
-            "the swap never claimed the gate");
+        Assert.True(SpinWait.SpinUntil(() => gate.IsExclusiveClaimed, Timeout), "the swap never claimed the gate");
 
         var queuedUse = OwnThread.Run(() =>
         {
@@ -176,12 +173,13 @@ public class ResourceUseGateTests
             return true;
         });
 
-        var finished = await Task.WhenAny(queuedUse, OwnThread.Delay(Settle));
-        Assert.False(finished == queuedUse, "a new use jumped ahead of a waiting swap");
+        Assert.False(EndsWithin(queuedUse, Settle), "a new use jumped ahead of a waiting swap");
 
         firstUse.Dispose();
 
-        Assert.True(await exclusive.WaitAsync(Timeout));
-        Assert.True(await queuedUse.WaitAsync(Timeout));
-    }
+        Assert.True(EndsWithin(exclusive, Timeout) && exclusive.Result, "the swap did not get the gate");
+        Assert.True(EndsWithin(queuedUse, Timeout) && queuedUse.Result, "the queued use never got in");
+    });
+
+    private static bool EndsWithin(Task task, TimeSpan time) => task.Wait(time);
 }
