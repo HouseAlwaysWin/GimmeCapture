@@ -9,7 +9,7 @@
 
 ---
 
-## Unreleased
+## v0.77.0 - 2026-12-24
 
 ### 🌐 Translation
 
