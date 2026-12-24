@@ -2,6 +2,13 @@
 
 This catalog summarizes released versions from `v0.1.0` onward based on repository tags and commit history.
 
+## v0.76.1 - 2026-12-24
+
+- **Translation** — a long text is translated to its end, English names and values that are in the original stay in the
+  translation, and a cancelled translation no longer comes back cut short.
+- **Interface** — Chinese and Japanese text is drawn in the normal weight instead of the thinnest, red and grey text is
+  easier to read, the General tab fits its window, and the translate toolbar shows whole language names.
+
 ## v0.76.0 - 2026-12-24
 
 - **Reliability** — a busy processor no longer locks the desktop under a capture or costs a recording its frames, a
