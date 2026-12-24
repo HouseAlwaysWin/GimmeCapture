@@ -107,7 +107,10 @@ public sealed class MainWindowViewModelResetToDefaultTests : IDisposable
         var viewModel = new MainWindowViewModel(MainWindowViewModel.CreateDesignDependencies() with
         {
             SettingsService = new AppSettingsService(_dir),
-            StartupRegistrationService = _startup.Object
+            StartupRegistrationService = _startup.Object,
+            // A language of its own: the app's is shared by the whole test run, and another test loading its settings
+            // meanwhile changed it, and so the snapshot, between two readings here.
+            Localization = OwnLanguage()
         });
         await viewModel.InitialSettingsLoadTask;
 
@@ -115,6 +118,14 @@ public sealed class MainWindowViewModelResetToDefaultTests : IDisposable
         Assert.True(viewModel.AppSettingsService.Settings.SoftwareRendering);
         _startup.Invocations.Clear(); // the load registered it
         return viewModel;
+    }
+
+    private static ILocalizationService OwnLanguage()
+    {
+        var localization = new Mock<ILocalizationService>();
+        localization.SetupProperty(l => l.CurrentLanguage, Language.English);
+        localization.Setup(l => l[It.IsAny<string>()]).Returns((string key) => key);
+        return localization.Object;
     }
 
     private static void AssertAreDefaults(AppSettings actual)
