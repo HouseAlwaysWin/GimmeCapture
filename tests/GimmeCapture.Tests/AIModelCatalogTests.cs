@@ -13,10 +13,11 @@ public class AIModelCatalogTests
         var presets = _sut.GetDownloadableLlamaModelPresets();
         var ids = presets.Select(x => x.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
+        Assert.Contains("hy-mt3-1.8b", ids);
         Assert.Contains("translategemma-4b-it", ids);
         Assert.Contains("gemma-3-4b-it-q4", ids);
         Assert.Contains("translategemma-12b-it", ids);
-        Assert.Equal(3, ids.Count);
+        Assert.Equal(4, ids.Count);
         Assert.DoesNotContain("gemma-4-placeholder", ids);
     }
 

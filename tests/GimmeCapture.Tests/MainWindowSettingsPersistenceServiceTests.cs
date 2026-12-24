@@ -201,6 +201,48 @@ public class MainWindowSettingsPersistenceServiceTests
         Assert.Equal(AppSettingsService.CurrentConfigVersion, settingsService.Settings.ConfigVersion);
     }
 
+    // The old default moves to the new one only where that leaves nobody without the model they have.
+    [Theory]
+    [InlineData(11, false, "", "hy-mt3-1.8b")]
+    [InlineData(11, true, "", "translategemma-4b-it")] // downloaded
+    [InlineData(11, false, "D:\\\\Models", "translategemma-4b-it")] // a model of their own
+    [InlineData(12, false, "", "translategemma-4b-it")] // picked since
+    public void LoadSync_MovesOffTheOldDefaultTranslationModel_UnlessItIsInUse(
+        int version, bool downloaded, string customPath, string expected)
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "GimmeCapture.Tests", Guid.NewGuid().ToString("N"));
+        string aiDir = Path.Combine(tempDir, "AI");
+        string models = Path.Combine(aiDir, "llm", "models");
+        Directory.CreateDirectory(models);
+        try
+        {
+            if (downloaded)
+            {
+                File.WriteAllText(Path.Combine(models, "translategemma-4b_Q4_K_M.gguf"), "dummy");
+            }
+
+            File.WriteAllText(
+                Path.Combine(tempDir, "config.json"),
+                $$"""
+                {
+                  "ConfigVersion": {{version}},
+                  "LlamaModelId": "translategemma-4b-it",
+                  "LlamaCustomModelPath": "{{customPath}}",
+                  "AIResourcesDirectory": {{System.Text.Json.JsonSerializer.Serialize(aiDir)}}
+                }
+                """);
+            var settingsService = new AppSettingsService(tempDir);
+
+            settingsService.LoadSync();
+
+            Assert.Equal(expected, settingsService.Settings.LlamaModelId);
+        }
+        finally
+        {
+            Directory.Delete(tempDir, recursive: true);
+        }
+    }
+
     [Fact]
     public void LoadSync_Migrates_Legacy_ActionHotkeys_Only_When_Still_On_Old_Defaults()
     {

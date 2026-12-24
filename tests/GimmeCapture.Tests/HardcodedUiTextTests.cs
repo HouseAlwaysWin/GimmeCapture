@@ -37,6 +37,8 @@ public partial class HardcodedUiTextTests
     private static readonly HashSet<string> CjkDataFiles = new(StringComparer.OrdinalIgnoreCase)
     {
         "Services/Translation/TranslationService.TextSanitization.cs",
+        // The instructions the Hy-MT translation models are given, which they only follow well in Chinese.
+        "Services/Translation/HyMtPrompt.cs",
     };
 
     private static readonly HashSet<string> AllowedCjkLiterals = new(StringComparer.Ordinal)

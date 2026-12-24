@@ -57,6 +57,10 @@ public sealed class ModuleItemTests
         ocr.UpdateDescription(); // as the Modules tab does once it has set a card up
 
         Assert.Equal("License: Apache License 2.0", ocr.LicenseText);
+
+        ocr.License = new AIModelLicense("Other Terms", "https://example.test/other"); // another model picked
+
+        Assert.Equal("License: Other Terms", ocr.LicenseText);
     }
 
     // Marks every string with its key, except the two something is formatted into, which are the app's English.

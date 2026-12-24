@@ -25,7 +25,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
     /// <summary>
     /// How long the model stays loaded after its last use. The app keeps one engine for the whole run, and the end of
     /// a translate press no longer frees the model, so this countdown is what gives the memory back. Two minutes, as
-    /// for OCR's sessions, covers a working rhythm of presses without loading the 2.5 GB model again for each. It also
+    /// for OCR's sessions, covers a working rhythm of presses without loading the 1.3-7 GB model again for each. It also
     /// has to stay shorter than <see cref="ProcessMemoryTrimService.IdleTrimDelay"/>: every use of the model counts as
     /// activity for that trim, so the model is always gone before an idle trim runs, rather than having its weights
     /// pushed out of memory for the next press to fault back in.
@@ -116,16 +116,20 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
 
         string targetLangName = GetTargetLanguageName(targetLang);
         string sourceLangName = ResolveSourceLanguageForPrompt(text, sourceLang);
-        bool useTranslateGemmaTemplate = IsTranslateGemmaModel();
-        // TranslateGemma has a prompt format of its own. Every other model gets the instructions inside its own chat
-        // template: handed bare text, an instruction-tuned model continues it rather than following it.
+        // Hy-MT and TranslateGemma, made for translating, have prompts of their own. Every other model gets the instructions
+        // inside its own chat template: handed bare text, an instruction-tuned model continues it rather than following it.
+        // Hy-MT goes by the file that is loaded and is asked first: a custom model can be loaded under any preset's name.
+        bool isHyMt = HyMtPrompt.IsHyMtModel(_loadedModelPath);
+        bool isTranslationModel = isHyMt || IsTranslateGemmaModel();
         string? chatTemplate = _chatTemplate;
-        string prompt = useTranslateGemmaTemplate
-            ? BuildTranslateGemmaPrompt(text, sourceLang, targetLang)
-            : ApplyChatTemplate(chatTemplate, BuildTranslationPrompt(text, sourceLangName, targetLangName, targetLang));
-        string result = await TranslateWithPromptAsync(prompt, text, useTranslateGemmaTemplate, ct);
+        string prompt = isHyMt
+            ? HyMtPrompt.Build(text, targetLang)
+            : isTranslationModel
+                ? BuildTranslateGemmaPrompt(text, sourceLang, targetLang)
+                : ApplyChatTemplate(chatTemplate, BuildTranslationPrompt(text, sourceLangName, targetLangName, targetLang));
+        string result = await TranslateWithPromptAsync(prompt, text, isTranslationModel, ct);
 
-        if (!useTranslateGemmaTemplate && ShouldRetryWithMinimalPrompt(text, result, targetLang))
+        if (!isTranslationModel && ShouldRetryWithMinimalPrompt(text, result, targetLang))
         {
             string retryPrompt = ApplyChatTemplate(chatTemplate, BuildMinimalRetryPrompt(text, sourceLangName, targetLangName, targetLang));
             string retried = await TranslateWithPromptAsync(retryPrompt, text, false, ct);
@@ -343,6 +347,11 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         if (string.IsNullOrWhiteSpace(chatTemplate))
         {
             return prompt;
+        }
+
+        if (HyMtPrompt.IsHunyuanTemplate(chatTemplate))
+        {
+            return HyMtPrompt.Wrap(prompt);
         }
 
         try

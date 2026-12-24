@@ -117,7 +117,7 @@ public partial class MainWindowViewModel
             Variants = _moduleInstallCoordinator.GetDownloadableLlamaVariants(),
             SelectedVariant = _settingsService.Settings.LlamaModelId,
             IsInstalled = _moduleInstallCoordinator.IsLlamaInstalled(_settingsService.Settings.LlamaModelId),
-            License = AIModelCatalog.LicenseOf("LlamaModels"),
+            License = AIModelCatalog.LicenseOf("LlamaModels", _settingsService.Settings.LlamaModelId),
             InstallCommand = ReactiveCommand.CreateFromTask(() => InstallModuleAsync("LlamaModels")),
             CancelCommand = ReactiveCommand.CreateFromTask(() => CancelModuleAsync("LlamaModels")),
             RemoveCommand = ReactiveCommand.CreateFromTask(() => RemoveModuleAsync("LlamaModels"))
@@ -127,6 +127,9 @@ public partial class MainWindowViewModel
         {
             llama.SelectedVariant = llama.Variants[0];
         }
+
+        llama.WhenAnyValue(x => x.SelectedVariant)
+            .Subscribe(modelId => llama.License = AIModelCatalog.LicenseOf("LlamaModels", modelId));
 
         llama.WhenAnyValue(x => x.SelectedVariant)
             .Where(_ => !_isDataLoading)
@@ -243,16 +246,16 @@ public partial class MainWindowViewModel
             }
         }
 
-        if (!await AgreesToTermsAsync(AIModelCatalog.LicenseOf(type)))
-        {
-            return;
-        }
-
         var selectedId = Modules.AsValueEnumerable()
             .FirstOrDefault(m => m.Name == "Llama Models")?.SelectedVariant;
         if (string.IsNullOrWhiteSpace(selectedId))
         {
             selectedId = _settingsService.Settings.LlamaModelId;
+        }
+
+        if (!await AgreesToTermsAsync(AIModelCatalog.LicenseOf(type, selectedId)))
+        {
+            return;
         }
 
         await _moduleInstallCoordinator.InstallAsync(type, selectedId);
@@ -447,8 +450,23 @@ public partial class MainWindowViewModel
             set => this.RaiseAndSetIfChanged(ref _selectedVariant, value);
         }
 
-        /// <summary>The licence of what the module downloads; its link is hidden for a module without one.</summary>
-        public AIModelLicense License { get; init; }
+        private AIModelLicense _license;
+
+        /// <summary>
+        /// The licence of what the module downloads, which for the translation models depends on the one picked; its link
+        /// is hidden for a module without one.
+        /// </summary>
+        public AIModelLicense License
+        {
+            get => _license;
+            set
+            {
+                this.RaiseAndSetIfChanged(ref _license, value);
+                this.RaisePropertyChanged(nameof(HasLicense));
+                UpdateDescription();
+            }
+        }
+
         public bool HasLicense => !string.IsNullOrEmpty(License.Url);
         public ICommand OpenLicenseCommand { get; }
 

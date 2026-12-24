@@ -24,7 +24,8 @@ public class AppSettingsService : IAppSettingsService
     // v9: TranslateGemma 12B restored as an optional supported preset.
     // v10: Llama preset support and migration metadata moved into AIModelCatalog.
     // v11: Legacy translation engines migrate to LlamaSharp; delayed capture and quick OCR settings added.
-    public const int CurrentConfigVersion = 11;
+    // v12: Hy-MT3 1.8B is the default translation model; a config still on TranslateGemma 4B, never downloaded, moves to it.
+    public const int CurrentConfigVersion = 12;
     private readonly string _appVersion;
     // Set only by the constructor that takes a directory (tests, the designer preview): see FindConfigSource.
     private readonly bool _hasExplicitDataDirectory;
@@ -132,6 +133,27 @@ public class AppSettingsService : IAppSettingsService
     private static string NormalizeLlamaModelId(string? modelId)
     {
         return AIModelCatalog.NormalizeLlamaModelId(modelId);
+    }
+
+    // The saved model is the old default's name whether or not anyone chose it. Someone who downloaded it, or points the
+    // app at a model folder of their own, keeps it: a switch would leave them without a model until they download another.
+    // Runs once the AI folder is settled, as that is where a download would be.
+    private void MoveOffUndownloadedPreviousDefaultModel(AppSettings settings)
+    {
+        if (settings.LlamaModelId != AIModelCatalog.PreviousDefaultLlamaModelId
+            || !string.IsNullOrWhiteSpace(settings.LlamaCustomModelPath)
+            || !new AIModelCatalog().TryGetLlamaModelPreset(settings.LlamaModelId, out var preset))
+        {
+            return;
+        }
+
+        string aiDirectory = string.IsNullOrWhiteSpace(settings.AIResourcesDirectory)
+            ? AppStoragePaths.GetSharedAIResourcesDirectory(RuntimeExecutableDirectory)
+            : settings.AIResourcesDirectory;
+        if (!File.Exists(Path.Combine(aiDirectory, "llm", "models", preset.FileName)))
+        {
+            settings.LlamaModelId = AIModelCatalog.DefaultLlamaModelId;
+        }
     }
 
     private static int DetectConfigVersion(string json)
@@ -624,6 +646,11 @@ public class AppSettingsService : IAppSettingsService
 
         ApplyMigrations(json, settings, sourceVersion);
         NormalizeAIResourcesDirectory(settings);
+        if (sourceVersion < 12)
+        {
+            MoveOffUndownloadedPreviousDefaultModel(settings);
+        }
+
         DebugLog($"Successfully loaded settings from {source.Path}. Version {sourceVersion} -> {settings.ConfigVersion}. Language value: {settings.Language}");
         return new SavedConfig(source, settings);
     }

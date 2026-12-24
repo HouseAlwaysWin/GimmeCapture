@@ -81,7 +81,8 @@ GimmeCapture は **Windows 10/11** と **Linux (X11)** で動作します。
 
 現在ユーザー向けに提供されているローカル翻訳モデルは以下のとおりです:
 
-- **TranslateGemma 4B**: 推奨される主要モデル
+- **Hy-MT3 1.8B**: 既定の推奨モデル。ダウンロードサイズが最小（1.35 GB）
+- **TranslateGemma 4B**、**TranslateGemma 12B**: より大きな代替モデル
 - **Gemma 3 4B**: 安定した汎用フォールバック
 
 ## 圧縮

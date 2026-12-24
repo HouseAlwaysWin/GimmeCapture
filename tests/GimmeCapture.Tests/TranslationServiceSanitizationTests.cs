@@ -269,6 +269,41 @@ public sealed class TranslationServiceSanitizationTests
         Assert.DoesNotContain("<start_of_turn>", prompt, StringComparison.Ordinal);
     }
 
+    // llama.cpp takes Hy-MT3's template for an older Hunyuan one: the user's mark came after the text and no turn was
+    // opened for the assistant, and the model answered in Thai or Korean.
+    [Fact]
+    public void ApplyChatTemplate_HunyuanTemplate_PutsTheTextInTheUsersTurn()
+    {
+        const string hunyuan =
+            "{% for message in messages %}{% if message['role'] == 'user' %}<｜hy_User｜>{{ message['content'] }}{% elif message['role'] == 'assistant' %}<｜hy_Assistant｜>{{ message['content'] }}<｜hy_place▁holder▁no▁2｜>{% endif %}{% endfor %}{% if add_generation_prompt %}<｜hy_Assistant｜>{% else %}<｜hy_place▁holder▁no▁8｜>{% endif %}";
+
+        Assert.Equal(
+            $"<｜hy_begin▁of▁sentence｜><｜hy_User｜>{Instructions}<｜hy_Assistant｜>",
+            LlamaSharpTranslationEngine.ApplyChatTemplate(hunyuan, Instructions));
+    }
+
+    [Theory]
+    [InlineData(TranslationLanguage.TraditionalChinese, "繁体中文")]
+    [InlineData(TranslationLanguage.SimplifiedChinese, "简体中文")]
+    [InlineData(TranslationLanguage.English, "英语")]
+    [InlineData(TranslationLanguage.Japanese, "日语")]
+    [InlineData(TranslationLanguage.Korean, "韩语")]
+    public void HyMtPrompt_AsksInChinese_AndNamesTheTarget(TranslationLanguage target, string name)
+    {
+        string prompt = HyMtPrompt.Build(" Low battery.\r\nConnect your charger. ", target);
+
+        Assert.StartsWith($"<｜hy_begin▁of▁sentence｜><｜hy_User｜>将以下文本翻译为{name}，", prompt, StringComparison.Ordinal);
+        Assert.EndsWith("：\n\nLow battery.\nConnect your charger.<｜hy_Assistant｜>", prompt, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("Hy-MT3-1.8B-Q4_K_M.gguf", true)]
+    [InlineData("HY-MT1.5-1.8B-Q4_K_M.gguf", true)]
+    [InlineData("translategemma-4b_Q4_K_M.gguf", false)]
+    [InlineData(null, false)]
+    public void HyMtPrompt_IsForItsOwnModels(string? file, bool expected) =>
+        Assert.Equal(expected, HyMtPrompt.IsHyMtModel(file == null ? null : Path.Combine("hy-mt", file)));
+
     [Fact]
     public void ApplyChatTemplate_UnrecognisedTemplate_FallsBackToThePlainPrompt()
     {

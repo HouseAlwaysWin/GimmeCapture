@@ -10,7 +10,7 @@ namespace GimmeCapture.Tests.ViewModels;
 // Gemma's terms bind whoever uses the model, and the app downloaded it without a word of them. It now asks first.
 public sealed class ModelTermsTests
 {
-    private static readonly AIModelLicense Gemma = AIModelCatalog.LicenseOf("LlamaModels");
+    private static readonly AIModelLicense Gemma = AIModelCatalog.LicenseOf("LlamaModels", "translategemma-4b-it");
 
     [Fact]
     public async Task ADownloadUnderGemmasTerms_AsksFirst_AndOnceAgreedNotAgain()
@@ -38,11 +38,18 @@ public sealed class ModelTermsTests
     {
         var viewModel = new MainWindowViewModel(MainWindowViewModel.CreateDesignDependencies());
         viewModel.EnsureModulesInitialized();
-        viewModel.AgreeToTermsAction = (_, _, _) => Task.FromResult(false);
+        int asked = 0;
+        viewModel.AgreeToTermsAction = (_, _, _) =>
+        {
+            asked++;
+            return Task.FromResult(false);
+        };
+        var llama = viewModel.Modules.Single(m => m.Name == "Llama Models");
+        llama.SelectedVariant = "translategemma-4b-it";
 
         await viewModel.InstallModuleAsync("LlamaModels");
 
-        var llama = viewModel.Modules.Single(m => m.Name == "Llama Models");
+        Assert.Equal(1, asked);
         Assert.False(llama.IsPending || llama.IsProcessing || llama.HasError);
     }
 
@@ -70,9 +77,28 @@ public sealed class ModelTermsTests
         });
     }
 
-    // Gemma 4 and other families come under other terms: a preset of one needs a licence of its own in LicenseOf.
     [Fact]
-    public void EveryPresetToDownload_IsUnderGemmasTerms() =>
-        Assert.All(new AIModelCatalog().GetDownloadableLlamaModelPresets(),
-            preset => Assert.Matches("^(gemma-3-|translategemma-)", preset.Id));
+    public void TheTranslationModule_ShowsTheLicenceOfTheModelPicked()
+    {
+        var viewModel = new MainWindowViewModel(MainWindowViewModel.CreateDesignDependencies());
+        viewModel.EnsureModulesInitialized();
+        var llama = viewModel.Modules.Single(m => m.Name == "Llama Models");
+
+        llama.SelectedVariant = "translategemma-4b-it";
+        Assert.Equal("Gemma Terms of Use", llama.License.Name);
+
+        llama.SelectedVariant = AIModelCatalog.DefaultLlamaModelId;
+        Assert.Equal("Apache License 2.0", llama.License.Name);
+        Assert.False(llama.License.AskFirst);
+    }
+
+    // The app asks before a download under Gemma's terms, and only under those.
+    [Fact]
+    public void EveryPresetToDownload_HasItsLicence_AndOnlyGemmasAsksFirst() =>
+        Assert.All(new AIModelCatalog().GetDownloadableLlamaModelPresets(), preset =>
+        {
+            Assert.StartsWith("https://", preset.License.Url, StringComparison.Ordinal);
+            Assert.Equal(preset.License, AIModelCatalog.LicenseOf("LlamaModels", preset.Id));
+            Assert.Equal(preset.Id.Contains("gemma", StringComparison.Ordinal), preset.License.AskFirst);
+        });
 }

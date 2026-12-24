@@ -97,7 +97,8 @@ Translation mode is designed for fast OCR-to-translation workflows on desktop UI
 
 The current user-facing local translation model list is:
 
-- **TranslateGemma 4B**: primary recommended model
+- **Hy-MT3 1.8B**: the default and recommended model, the smallest download (1.35 GB)
+- **TranslateGemma 4B** and **TranslateGemma 12B**: larger alternatives
 - **Gemma 3 4B**: stable general fallback
 
 ## Compress

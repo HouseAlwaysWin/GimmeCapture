@@ -49,6 +49,14 @@
   Here a window start came between every two sign-ins, and each sign-in's warm-up took 0.4-0.8 s against 0.13 s
   otherwise. A start with the window now adds them too.
 
+### 🌐 Translation
+
+- **A new default translation model, about half the download.** Hy-MT3 1.8B, which Tencent released in November 2026, is
+  1.35 GB where TranslateGemma 4B is 2.49, and takes agreeing to no terms. It answered 40 short texts, nearly all
+  English or Japanese, in Traditional Chinese every time, though a phrase now and then reads stiffly. If TranslateGemma
+  4B was selected but never downloaded, the selection moves to the new model; with it downloaded, or a model file of
+  your own, nothing changes. The other models stay in the list.
+
 ### 🛡️ Reliability
 
 - **A capture opened while the processor is busy no longer locks up the desktop.** The capture screen lies over every
@@ -83,7 +91,7 @@
 - **The licenses come with the app.** Every release now has a `licenses` folder with the full text for GimmeCapture,
   FFmpeg and each library in it, .NET, the packages and the fonts. **Licenses** on the About tab opens it.
 - **The Modules tab says what license each model is under,** with a link to it, and asks you to agree to Google's Gemma
-  Terms of Use before it downloads a translation model.
+  Terms of Use before it downloads one of the Gemma translation models.
 
 ## v0.75.0 - 2026-11-09
 

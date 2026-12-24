@@ -10,7 +10,8 @@ public readonly record struct LlamaModelPreset(
     ArtifactDescriptor? Artifact,
     bool IsSelectable,
     bool IsDownloadable,
-    string? MigrationTargetId)
+    string? MigrationTargetId,
+    AIModelLicense License = default)
 {
     public string DownloadUrl => Artifact?.Uri.AbsoluteUri ?? string.Empty;
     public string FileName => Artifact?.FileName ?? string.Empty;
@@ -39,31 +40,50 @@ public readonly record struct AIModelLicense(string Name, string Url, bool AskFi
 
 public sealed class AIModelCatalog
 {
-    public const string DefaultLlamaModelId = "translategemma-4b-it";
+    public const string DefaultLlamaModelId = "hy-mt3-1.8b";
 
+    /// <summary>The default until 2026-12-23. AppSettingsService moves a config off it when it was never downloaded.</summary>
+    internal const string PreviousDefaultLlamaModelId = "translategemma-4b-it";
+
+    private static readonly AIModelLicense GemmaTerms =
+        new("Gemma Terms of Use", "https://ai.google.dev/gemma/terms", AskFirst: true);
+
+    // The first one is what a picker falls back to. A download names the exact revision where the repository could still
+    // change the file: the hash would then fail every download.
     private static readonly LlamaModelPreset[] LlamaModelPresets =
     {
         DownloadablePreset(
-            "translategemma-4b-it",
+            DefaultLlamaModelId,
+            "Hy-MT3 1.8B (Q4)",
+            "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/resolve/02969629feae5b30a9c084179517a5de188f8862/Hy-MT3-1.8B-Q4_K_M.gguf?download=true",
+            "Hy-MT3-1.8B-Q4_K_M.gguf",
+            "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942",
+            1_348_432_160,
+            new("Apache License 2.0", "https://huggingface.co/tencent/Hy-MT3-1.8B-GGUF/blob/main/LICENSE.txt")),
+        DownloadablePreset(
+            PreviousDefaultLlamaModelId,
             "TranslateGemma 4B IT (Q4)",
             "https://huggingface.co/SandLogicTechnologies/translategemma-4b-it-GGUF/resolve/main/translategemma-4b_Q4_K_M.gguf?download=true",
             "translategemma-4b_Q4_K_M.gguf",
             "526747309109c016db547c6fc1c7b0c9c286b5e7a7556827b5419fd9543a09cd",
-            2_489_909_312),
+            2_489_909_312,
+            GemmaTerms),
         DownloadablePreset(
             "gemma-3-4b-it-q4",
             "Gemma 3 4B IT (Q4)",
             "https://huggingface.co/bartowski/google_gemma-3-4b-it-GGUF/resolve/main/google_gemma-3-4b-it-Q4_K_M.gguf?download=true",
             "google_gemma-3-4b-it-Q4_K_M.gguf",
             "4996030242583a40aa151ff93f49ed787ac8c25e4120c3ae4588b2e2a7d1ae94",
-            2_489_758_112),
+            2_489_758_112,
+            GemmaTerms),
         DownloadablePreset(
             "translategemma-12b-it",
             "TranslateGemma 12B IT (Q4)",
             "https://huggingface.co/bullerwins/translategemma-12b-it-GGUF/resolve/main/translategemma-12b-it-Q4_K_M.gguf?download=true",
             "translategemma-12b-it-Q4_K_M.gguf",
             "9196d728812afbf5efc10b539298585725edc3a4ecc092c22fdde5bbaf41879e",
-            7_300_793_664),
+            7_300_793_664,
+            GemmaTerms),
         new("gemma-4-placeholder", "Gemma4 (custom file)", null, true, false, null),
         DeprecatedPreset("gemma-4-E4B", "Gemma 4 E4B IT (Q4)"),
         DeprecatedPreset("qwen3-1.7b-instruct-q4", "Qwen3 1.7B Instruct (Q4)"),
@@ -78,14 +98,13 @@ public sealed class AIModelCatalog
     /// The licence of the models a module downloads, by the module's install type. The files come from Hugging Face,
     /// ModelScope and GitHub, not from the app's own releases, so the terms are shown here instead of shipped.
     /// </summary>
-    public static AIModelLicense LicenseOf(string moduleType) => moduleType switch
+    /// <param name="llamaModelId">Which translation model, as those differ; the default one when null.</param>
+    public static AIModelLicense LicenseOf(string moduleType, string? llamaModelId = null) => moduleType switch
     {
         "AICore" => new("Apache License 2.0", "https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE"),
         "SAM2" => new("Apache License 2.0", "https://github.com/facebookresearch/sam2/blob/main/LICENSE"),
         "OCR" => new("Apache License 2.0", "https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE"),
-        // Every preset is Gemma 3 or TranslateGemma, which is built on it (AIModelCatalogTests). A preset under other
-        // terms needs a licence of its own here.
-        "LlamaModels" => new("Gemma Terms of Use", "https://ai.google.dev/gemma/terms", AskFirst: true),
+        "LlamaModels" => Array.Find(LlamaModelPresets, preset => preset.Id == (llamaModelId ?? DefaultLlamaModelId)).License,
         _ => default
     };
 
@@ -252,8 +271,9 @@ public sealed class AIModelCatalog
         string url,
         string fileName,
         string sha256,
-        long size) =>
-        new(id, displayName, Descriptor(url, fileName, sha256, size), true, true, null);
+        long size,
+        AIModelLicense license) =>
+        new(id, displayName, Descriptor(url, fileName, sha256, size), true, true, null, license);
 
     private static LlamaModelPreset DeprecatedPreset(string id, string displayName) =>
         new(id, displayName, null, false, false, DefaultLlamaModelId);

@@ -81,7 +81,8 @@ GimmeCapture 可在 **Windows 10/11** 與 **Linux (X11)** 上執行。
 
 目前提供給使用者的本機翻譯模型清單如下：
 
-- **TranslateGemma 4B**：主要推薦模型
+- **Hy-MT3 1.8B**：預設的推薦模型，下載量最小（1.35 GB）
+- **TranslateGemma 4B**、**TranslateGemma 12B**：較大的替代模型
 - **Gemma 3 4B**：穩定的通用備援模型
 
 ## 壓縮

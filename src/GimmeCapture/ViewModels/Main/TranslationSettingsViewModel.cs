@@ -70,7 +70,7 @@ public class TranslationSettingsViewModel : ViewModelBase
     // The four scalars below are settings-backed; the immediate settings-model mirror + auto-save are wired by
     // the MainWindowViewModel.Translation bridge (guarded by _isDataLoading there), exactly as before.
 
-    private string _llamaModelId = "translategemma-4b-it";
+    private string _llamaModelId = AIModelCatalog.DefaultLlamaModelId;
     public string LlamaModelId
     {
         get => _llamaModelId;
@@ -114,6 +114,7 @@ public class TranslationSettingsViewModel : ViewModelBase
 
     private ObservableCollection<LlamaModelOption> _availableLlamaModels = new(
     [
+        ToLlamaModelOption(AIModelCatalog.DefaultLlamaModelId),
         ToLlamaModelOption("translategemma-4b-it"),
         ToLlamaModelOption("gemma-3-4b-it-q4"),
         ToLlamaModelOption("translategemma-12b-it")
@@ -206,6 +207,7 @@ public class TranslationSettingsViewModel : ViewModelBase
 
         if (nextModels.Count == 0)
         {
+            nextModels.Add(ToLlamaModelOption(AIModelCatalog.DefaultLlamaModelId));
             nextModels.Add(ToLlamaModelOption("translategemma-4b-it"));
             nextModels.Add(ToLlamaModelOption("gemma-3-4b-it-q4"));
             nextModels.Add(ToLlamaModelOption("translategemma-12b-it"));
