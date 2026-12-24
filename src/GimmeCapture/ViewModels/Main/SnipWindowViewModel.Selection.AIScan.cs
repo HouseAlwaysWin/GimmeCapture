@@ -961,6 +961,8 @@ public partial class SnipWindowViewModel
     public ReactiveCommand<Unit, Unit> ToggleTranslationSelectCommand { get; set; } = null!;
     public ReactiveCommand<Unit, Unit> ToggleAutoDetectCommand { get; set; } = null!;
     public ReactiveCommand<UserSelectionRect, Unit> RemoveUserSelectionCommand { get; set; } = null!;
+    public ReactiveCommand<UserSelectionRect, Unit> LargerTranslationTextCommand { get; set; } = null!;
+    public ReactiveCommand<UserSelectionRect, Unit> SmallerTranslationTextCommand { get; set; } = null!;
     public ReactiveCommand<TranslationTool, Unit> SelectTranslationToolCommand { get; set; } = null!;
     public ReactiveCommand<object?, Unit> CopyTranslationTextCommand { get; set; } = null!;
     public ReactiveCommand<object?, Unit> PinTranslationCommand { get; set; } = null!;
@@ -1102,6 +1104,13 @@ public partial class SnipWindowViewModel
             UserSelections.Remove(item);
         });
         RemoveUserSelectionCommand.ThrownExceptions.Subscribe(ex => AppLog.Error("Snip.RemoveSelection", ex));
+
+        LargerTranslationTextCommand = ReactiveCommand.Create<UserSelectionRect>(
+            item => ChangeTranslationTextSize(item, larger: true));
+        LargerTranslationTextCommand.ThrownExceptions.Subscribe(ex => AppLog.Error("Snip.LargerTranslationText", ex));
+        SmallerTranslationTextCommand = ReactiveCommand.Create<UserSelectionRect>(
+            item => ChangeTranslationTextSize(item, larger: false));
+        SmallerTranslationTextCommand.ThrownExceptions.Subscribe(ex => AppLog.Error("Snip.SmallerTranslationText", ex));
 
         CopyTranslationTextCommand = ReactiveCommand.CreateFromTask<object?>(async item =>
         {

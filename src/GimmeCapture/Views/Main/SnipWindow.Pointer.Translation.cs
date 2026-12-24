@@ -141,6 +141,11 @@ public partial class SnipWindow
         if (_pointerState == PointerInteractionState.ResizingTranslationBox)
         {
             _pointerState = PointerInteractionState.None;
+            if (_resizingTranslationItem != null && _resizingTranslationItem.Bounds != _originalTranslationRect)
+            {
+                _viewModel?.FitTextToResizedBox(_resizingTranslationItem);
+            }
+
             _resizingTranslationItem = null;
             _translationResizeDirection = ResizeDirection.None;
             e.Pointer.Capture(null);

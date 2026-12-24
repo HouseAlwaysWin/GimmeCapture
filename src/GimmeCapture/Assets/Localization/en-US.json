@@ -502,6 +502,8 @@
   "TranslateModeMulti": "Multi Selection",
   "MenuPinTranslation": "Pin Translation",
   "CopyTranslation": "Copy Translation",
+  "TranslationTextSmaller": "Smaller text",
+  "TranslationTextLarger": "Larger text",
   "CaptureModeTranslation": "Capture Mode: Translation",
   "StatusTranslateFailed": "Translation Failed",
   "StatusTranslateNoText": "No recognizable text found",

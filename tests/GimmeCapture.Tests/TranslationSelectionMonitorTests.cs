@@ -67,6 +67,34 @@ public sealed class TranslationSelectionMonitorTests
         Assert.Equal(8, selection.LastPixelHeight);
     }
 
+    /// <summary>A box that grew to hold its translation would otherwise read what stands next to its text as well.</summary>
+    [Fact]
+    public async Task ProcessAsync_ForAGrownBox_CapturesTheAreaThatWasDrawn()
+    {
+        var drawn = new Rect(10, 20, 80, 40);
+        var selection = new UserSelectionRect { Bounds = drawn };
+        selection.GrowTo(new Rect(10, 20, 160, 200));
+        var captureService = new Mock<IScreenCaptureService>();
+        captureService
+            .Setup(service => service.CaptureScreenAsync(It.IsAny<Rect>(), It.IsAny<PixelPoint>(), 1.0, false))
+            .ReturnsAsync(() => CreateBitmap(8, 8, new SKColor(255, 0, 0)));
+        var translationSession = new Mock<ITranslationSessionService>();
+        translationSession
+            .Setup(service => service.EnsureOcrReadyAsync(It.IsAny<OCRLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        translationSession
+            .Setup(service => service.AnalyzeAndTranslateAsync(
+                It.IsAny<SKBitmap>(), 1.0, It.IsAny<OCRLanguage>(), It.IsAny<TranslationLanguage>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((new List<TranslatedBlock>(), string.Empty));
+
+        await new TranslationSelectionMonitor(captureService.Object, translationSession.Object).ProcessAsync(
+            new TranslationSelectionMonitorRequest(
+                [selection], new PixelPoint(0, 0), 1.0, OCRLanguage.Japanese, TranslationLanguage.English));
+
+        captureService.Verify(service => service.CaptureScreenAsync(drawn, It.IsAny<PixelPoint>(), 1.0, false), Times.Once);
+        captureService.VerifyNoOtherCalls();
+    }
+
     [Fact]
     public async Task ProcessAsync_WhenPixelsUnchanged_SkipsTranslation()
     {

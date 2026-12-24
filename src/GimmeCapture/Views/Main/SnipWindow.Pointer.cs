@@ -137,6 +137,12 @@ public partial class SnipWindow : Window
         // Check for handle interaction (Move or Resize)
         // prioritized before drawing logic to allow adjustment while tool is active
         var sourceControl = e.Source as Control;
+        if (_viewModel.IsTranslationMode && Controls.TranslationBoxTools.TakesPress(sourceControl)
+            && ResolveTranslationSelectionFromVisualTree(sourceControl) != null)
+        {
+            return;
+        }
+
         bool isResizeHandle = sourceControl != null && sourceControl.Classes.Contains("Handle");
         bool isMoveHandle = sourceControl != null &&
             (sourceControl.Classes.Contains("MoveHandle")
@@ -478,7 +484,7 @@ public partial class SnipWindow : Window
                 {
                     var hit = this.InputHitTest(currentPoint) as Control;
                     bool isResizeHandle = hit != null && hit.Classes.Contains("Handle");
-                    bool isMoveHandle = hit != null && (hit.Classes.Contains("MoveHandle") || HasClassInAncestors(hit, "TranslationItem") || ResolveTranslationSelectionFromVisualTree(hit) != null);
+                    bool isMoveHandle = hit != null && !Controls.TranslationBoxTools.TakesPress(hit) && (hit.Classes.Contains("MoveHandle") || HasClassInAncestors(hit, "TranslationItem") || ResolveTranslationSelectionFromVisualTree(hit) != null);
 
                     if (isResizeHandle)
                     {

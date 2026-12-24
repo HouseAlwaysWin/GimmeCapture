@@ -336,7 +336,7 @@
                                                 <ContextMenu>
                                                     <MenuItem Header="{Binding $parent[Window].DataContext.MenuCopyTranslation}" 
                                                               Command="{Binding $parent[Window].DataContext.CopyTranslationTextCommand}"
-                                                              CommandParameter="{Binding $parent[SelectableTextBlock].SelectedText}"/>
+                                                              CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
                                                     <Separator/>
                                                     <MenuItem Header="{Binding $parent[Window].DataContext.MenuPinTranslation}" 
                                                               Command="{Binding $parent[Window].DataContext.PinTranslationCommand}"
@@ -409,18 +409,18 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="m:UserSelectionRect">
                         <Canvas ClipToBounds="False" Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}">
-                            <Grid Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}">
-                                <ToolTip.Tip>
-                                    <MultiBinding Converter="{StaticResource TranslationDisplayTextConverter}">
-                                        <Binding Path="OriginalText"/>
-                                        <Binding Path="TranslatedText"/>
-                                        <Binding Path="$parent[Window].DataContext.ShowOcrResult"/>
-                                    </MultiBinding>
-                                </ToolTip.Tip>
+                            <Grid Classes="TranslationBox" Width="{Binding Bounds.Width}" Height="{Binding Bounds.Height}">
                                 <Grid.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="{Binding $parent[Window].DataContext.MenuCopyTranslation}" 
                                                   Command="{Binding $parent[Window].DataContext.CopyTranslationTextCommand}"
+                                                  CommandParameter="{Binding}"/>
+                                        <Separator/>
+                                        <MenuItem Header="{Binding [TranslationTextLarger], Source={x:Static services:LocalizationService.Instance}}"
+                                                  Command="{Binding $parent[Window].DataContext.LargerTranslationTextCommand}"
+                                                  CommandParameter="{Binding}"/>
+                                        <MenuItem Header="{Binding [TranslationTextSmaller], Source={x:Static services:LocalizationService.Instance}}"
+                                                  Command="{Binding $parent[Window].DataContext.SmallerTranslationTextCommand}"
                                                   CommandParameter="{Binding}"/>
                                         <Separator/>
                                         <MenuItem Header="{Binding $parent[Window].DataContext.MenuPinTranslation}" 
@@ -432,13 +432,22 @@
                                                   CommandParameter="{Binding}"/>
                                     </ContextMenu>
                                 </Grid.ContextMenu>
+                                <!-- 0. 外圈暗線：選取框的亮色細線在淺色畫面上會看不見 -->
+                                <Border BorderBrush="#99000000" BorderThickness="1" Margin="-1" CornerRadius="5" IsHitTestVisible="False">
+                                    <Border.IsVisible>
+                                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                            <Binding Path="!IsTranslated"/>
+                                            <Binding Path="$parent[Window].DataContext.ShowTranslationResults"/>
+                                        </MultiBinding>
+                                    </Border.IsVisible>
+                                </Border>
                                 <!-- 1. 底層背景與邊框 (僅顯示，不阻擋拖動) -->
                                 <Border BorderBrush="{Binding $parent[Window].DataContext.TranslationOcrHighlightColor, Converter={StaticResource ColorToBrushConverter}}" 
                                         BorderThickness="1"
                                         Background="Transparent"
                                         Width="{Binding Bounds.Width}"
                                         Height="{Binding Bounds.Height}"
-                                        CornerRadius="0"
+                                        CornerRadius="4"
                                         Classes="TranslationItem"
                                         IsHitTestVisible="True"
                                         IsVisible="{Binding $parent[Window].DataContext.ShowTranslationResults}">
@@ -489,7 +498,14 @@
                                                         <ContextMenu>
                                                             <MenuItem Header="{Binding $parent[Window].DataContext.MenuCopyTranslation}" 
                                                                       Command="{Binding $parent[Window].DataContext.CopyTranslationTextCommand}"
-                                                                      CommandParameter="{Binding $parent[SelectableTextBlock].SelectedText}"/>
+                                                                      CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
+                                                            <Separator/>
+                                                            <MenuItem Header="{Binding [TranslationTextLarger], Source={x:Static services:LocalizationService.Instance}}"
+                                                                      Command="{Binding $parent[Window].DataContext.LargerTranslationTextCommand}"
+                                                                      CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
+                                                            <MenuItem Header="{Binding [TranslationTextSmaller], Source={x:Static services:LocalizationService.Instance}}"
+                                                                      Command="{Binding $parent[Window].DataContext.SmallerTranslationTextCommand}"
+                                                                      CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
                                                             <Separator/>
                                                             <MenuItem Header="{Binding $parent[Window].DataContext.MenuPinTranslation}" 
                                                                       Command="{Binding $parent[Window].DataContext.PinTranslationCommand}"
@@ -542,15 +558,15 @@
                                             <Binding Path="$parent[Window].DataContext.ShowTranslationResults"/>
                                         </MultiBinding>
                                     </Panel.IsVisible>
-                                    <Border Background="#FF000000" CornerRadius="4" Padding="4"
+                                    <Border Background="#FF000000" CornerRadius="4" Padding="6,4"
                                             BorderBrush="#44FFFFFF" BorderThickness="1"
                                             Margin="0"
                                             HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                                             ClipToBounds="True">
-                                        <StackPanel>
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                             <SelectableTextBlock
                                                                Foreground="White" 
-                                                               FontSize="{Binding DisplayFontSize}" 
+                                                               VerticalAlignment="Center" FontSize="{Binding DisplayFontSize}"
                                                                TextWrapping="Wrap"
                                                                IsVisible="True">
                                                 <SelectableTextBlock.Text>
@@ -564,7 +580,14 @@
                                                     <ContextMenu>
                                                         <MenuItem Header="{Binding $parent[Window].DataContext.MenuCopyTranslation}" 
                                                                   Command="{Binding $parent[Window].DataContext.CopyTranslationTextCommand}"
-                                                                  CommandParameter="{Binding $parent[SelectableTextBlock].SelectedText}"/>
+                                                                  CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
+                                                        <Separator/>
+                                                        <MenuItem Header="{Binding [TranslationTextLarger], Source={x:Static services:LocalizationService.Instance}}"
+                                                                  Command="{Binding $parent[Window].DataContext.LargerTranslationTextCommand}"
+                                                                  CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
+                                                        <MenuItem Header="{Binding [TranslationTextSmaller], Source={x:Static services:LocalizationService.Instance}}"
+                                                                  Command="{Binding $parent[Window].DataContext.SmallerTranslationTextCommand}"
+                                                                  CommandParameter="{Binding $parent[SelectableTextBlock].DataContext}"/>
                                                         <Separator/>
                                                         <MenuItem Header="{Binding $parent[Window].DataContext.MenuPinTranslation}" 
                                                                   Command="{Binding $parent[Window].DataContext.PinTranslationCommand}"
@@ -576,7 +599,7 @@
                                                     </ContextMenu>
                                                 </SelectableTextBlock.ContextMenu>
                                             </SelectableTextBlock>
-                                        </StackPanel>
+                                        </ScrollViewer>
                                     </Border>
                                 </Panel>
 
@@ -589,6 +612,24 @@
                                 <Grid Classes="Handle" Name="HandleBottom" Cursor="SizeNorthSouth" Height="20" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="20,0,20,-10" Background="#01FFFFFF" IsVisible="{Binding $parent[Window].DataContext.ShowTranslationResults}"/>
                                 <Grid Classes="Handle" Name="HandleLeft" Cursor="SizeWestEast" Width="20" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="-10,20,0,20" Background="#01FFFFFF" IsVisible="{Binding $parent[Window].DataContext.ShowTranslationResults}"/>
                                 <Grid Classes="Handle" Name="HandleRight" Cursor="SizeWestEast" Width="20" HorizontalAlignment="Right" VerticalAlignment="Stretch" Margin="0,20,-10,20" Background="#01FFFFFF" IsVisible="{Binding $parent[Window].DataContext.ShowTranslationResults}"/>
+                                <!-- 5. 按鈕列（滑鼠在框上時才出現，見 GimmeTheme.axaml） -->
+                                <Panel ZIndex="20">
+                                    <Panel.IsVisible>
+                                        <MultiBinding Converter="{StaticResource TranslationSelectionVisibilityConverter}">
+                                            <Binding Path="OriginalText"/>
+                                            <Binding Path="TranslatedText"/>
+                                            <Binding Path="$parent[Window].DataContext.ShowOcrResult"/>
+                                            <Binding Path="$parent[Window].DataContext.IsCapturing"/>
+                                            <Binding Path="$parent[Window].DataContext.ShowTranslationResults"/>
+                                        </MultiBinding>
+                                    </Panel.IsVisible>
+                                    <Panel IsVisible="{Binding HasRoomForTools}">
+                                        <ctl:TranslationBoxTools SmallerCommand="{Binding $parent[Window].DataContext.SmallerTranslationTextCommand}"
+                                                                 LargerCommand="{Binding $parent[Window].DataContext.LargerTranslationTextCommand}"
+                                                                 CopyCommand="{Binding $parent[Window].DataContext.CopyTranslationTextCommand}"
+                                                                 CloseCommand="{Binding $parent[Window].DataContext.RemoveUserSelectionCommand}"/>
+                                    </Panel>
+                                </Panel>
                             </Grid>
                         </Canvas>
                     </DataTemplate>

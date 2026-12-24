@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using GimmeCapture.Models;
 using GimmeCapture.Services.Interop;
 using GimmeCapture.ViewModels.Floating;
+using GimmeCapture.Views.Controls;
 using ReactiveUI;
 using ReactiveUI.Reactive;
 using System;
@@ -219,7 +220,7 @@ public partial class FloatingTranslationWindow : Window
         var source = e.Source as Control;
         var point = e.GetPosition(this);
         var props = e.GetCurrentPoint(this).Properties;
-        if (!props.IsLeftButtonPressed)
+        if (!props.IsLeftButtonPressed || TranslationBoxTools.TakesPress(source))
         {
             return;
         }
@@ -309,6 +310,11 @@ public partial class FloatingTranslationWindow : Window
         if (_pointerState == PointerState.None)
         {
             return;
+        }
+
+        if (_resizingItem != null && _resizingItem.Bounds != _originalBounds)
+        {
+            _viewModel?.FitTextToResizedBox(_resizingItem);
         }
 
         _pointerState = PointerState.None;

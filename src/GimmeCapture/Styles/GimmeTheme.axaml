@@ -1,6 +1,7 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:behaviors="using:GimmeCapture.Behaviors"
+        xmlns:ctl="using:GimmeCapture.Views.Controls"
         xmlns:services="using:GimmeCapture.Services.Core.Infrastructure">
 
     <!-- App-wide fix for Avalonia NumericUpDown: clearing the field no longer crashes a non-nullable binding,
@@ -13,6 +14,14 @@
          type: "Avalonia.Controls.Shapes.Path, button", with the localized tooltip demoted to help text.
          Name every button after its tooltip instead; one without a tooltip keeps its text as the name,
          and an explicit AutomationProperties.Name on the button still wins over this style. -->
+    <!-- A translation box shows its buttons while the pointer is over it. -->
+    <Style Selector="Grid.TranslationBox ctl|TranslationBoxTools">
+        <Setter Property="IsVisible" Value="False"/>
+    </Style>
+    <Style Selector="Grid.TranslationBox:pointerover ctl|TranslationBoxTools">
+        <Setter Property="IsVisible" Value="True"/>
+    </Style>
+
     <Style Selector=":is(Button)">
         <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}"/>
     </Style>

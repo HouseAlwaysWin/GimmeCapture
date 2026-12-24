@@ -9,6 +9,19 @@
 
 ---
 
+## Unreleased
+
+### 🌐 Translation
+
+- **A translation is never too small to read, and its size can be changed.** The text shrank, down to 6 px, to fit a box the
+  size of the original. It now stops at 14 px, and the box grows for the rest, within its screen, or scrolls. Buttons that
+  appear over a box, and its right-click menu, make the text larger or smaller, and the box keeps that size. Translating
+  again still reads only the area that was drawn.
+- **Chinese and Japanese stay inside their box in copied, saved and pinned pictures.** Lines broke only at spaces there, so
+  a paragraph ran out of its box in one line, across the picture.
+- **"Copy Translation" copies.** Chosen by right-clicking the text itself, it copied nothing. A box also has a copy button.
+- **Resizing a box fits the text to it again,** and a box that is not translated yet can be seen on a light page.
+
 ## v0.76.1 - 2026-12-24
 
 ### 🌐 Translation

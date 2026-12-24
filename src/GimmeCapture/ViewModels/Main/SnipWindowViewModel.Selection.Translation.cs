@@ -54,7 +54,7 @@ public partial class SnipWindowViewModel
         IsTranslating = true;
         ShowTopLoadingBar = true;
         IsIndeterminate = true;
-        ProcessingText = "Translating...";
+        ProcessingText = Localization["StatusProcessing"];
 
         try
         {
@@ -89,7 +89,7 @@ public partial class SnipWindowViewModel
                 IsCapturing = true;
                 await Task.Delay(50); // 等待 UI 隱藏
 
-                using var bitmap = await _captureService.CaptureScreenAsync(sel.Bounds, ScreenOffset, VisualScaling, false);
+                using var bitmap = await _captureService.CaptureScreenAsync(sel.SourceBounds, ScreenOffset, VisualScaling, false);
                 IsCapturing = false;
 
                 if (bitmap == null) continue;
@@ -471,48 +471,33 @@ public partial class SnipWindowViewModel
         }
     }
 
-    private double EstimateTranslatedTextHeight(UserSelectionRect sel)
-    {
-        if (string.IsNullOrWhiteSpace(sel.TranslatedText))
-        {
-            return 0;
-        }
-
-        var metrics = TranslationTextLayoutHelper.FitBounds(
-            sel.TranslatedText,
-            sel.Bounds,
-            sel.InferredFontSize,
-            ViewportSize);
-
-        return Math.Max(0, metrics.ContentHeight + 12 - sel.Bounds.Height);
-    }
-
     /// <summary>
-    /// V8: 根據翻譯文字長度自動撐開選取範圍
+    /// Fits a box's text to it, and the box to its text where that would be too small to read.
     /// </summary>
     private void AutoFitSelectionToText(UserSelectionRect sel)
     {
-        if (string.IsNullOrWhiteSpace(sel.TranslatedText))
+        TranslationTextLayoutHelper.Fit(sel, TranslationScreenOf(sel));
+    }
+
+    /// <summary>Fits the text to a box the user just resized; the box keeps the size they gave it.</summary>
+    internal void FitTextToResizedBox(UserSelectionRect sel)
+    {
+        TranslationTextLayoutHelper.Fit(sel, TranslationScreenOf(sel), grow: false);
+    }
+
+    private void ChangeTranslationTextSize(UserSelectionRect? sel, bool larger)
+    {
+        if (sel != null)
         {
-            return;
-        }
-
-        var metrics = TranslationTextLayoutHelper.FitBounds(
-            sel.TranslatedText,
-            sel.Bounds,
-            sel.InferredFontSize,
-            ViewportSize);
-
-        sel.DisplayFontSize = metrics.FontSize;
-        sel.EstimatedTextHeight = Math.Max(0, metrics.ContentHeight + 12 - sel.Bounds.Height);
-        sel.IsTextOverflowing = metrics.IsOverflowing;
-
-        if (Math.Abs(metrics.Bounds.Width - sel.Bounds.Width) > 1 || Math.Abs(metrics.Bounds.Height - sel.Bounds.Height) > 1)
-        {
-            sel.Bounds = metrics.Bounds;
-            AppLog.Debug("SnipWindowViewModel.Selection.Translation", $"[AutoFit] Expanded to {metrics.Bounds.Width:F0}x{metrics.Bounds.Height:F0}, font={metrics.FontSize:F1}.");
+            TranslationTextLayoutHelper.ChangeFontSize(sel, TranslationScreenOf(sel), larger);
         }
     }
+
+    private Rect TranslationScreenOf(UserSelectionRect sel)
+        => TranslationTextLayoutHelper.ScreenOf(
+            sel.SourceBounds,
+            (AllScreenBounds ?? []).Select(screen => new Rect(screen.X, screen.Y, screen.W, screen.H)),
+            ViewportSize);
 
     private async Task<bool> EnsureTranslationEngineReadyAsync()
     {

@@ -2,9 +2,11 @@ using Avalonia;
 using Avalonia.Media;
 using GimmeCapture.Models;
 using GimmeCapture.Services.Core;
+using GimmeCapture.Services.Core.Infrastructure;
 using ReactiveUI;
 using ReactiveUI.Reactive;
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Threading.Tasks;
@@ -38,6 +40,9 @@ internal sealed class FloatingTranslationLayerViewModel : ViewModelBase
         set => this.RaiseAndSetIfChanged(ref _visualScaling, value);
     }
 
+    /// <summary>The screens, in this window's coordinates: a box grows no further than the one it is on.</summary>
+    public IReadOnlyList<Rect> Screens { get; set; } = [];
+
     public Color BorderColor
     {
         get => _borderColor;
@@ -47,6 +52,8 @@ internal sealed class FloatingTranslationLayerViewModel : ViewModelBase
     public ReactiveCommand<TranslationResultItem, Unit> CloseItemCommand { get; }
     public ReactiveCommand<object?, Unit> CopyItemTextCommand { get; }
     public ReactiveCommand<TranslationResultItem, Unit> PinItemCommand { get; }
+    public ReactiveCommand<TranslationResultItem, Unit> LargerTranslationTextCommand { get; }
+    public ReactiveCommand<TranslationResultItem, Unit> SmallerTranslationTextCommand { get; }
 
     public string MenuCopyTranslation => Localization["CopyTranslation"] ?? "Copy";
     public string MenuPinTranslation => Localization["MenuPinTranslation"] ?? "Pin";
@@ -62,6 +69,8 @@ internal sealed class FloatingTranslationLayerViewModel : ViewModelBase
         CloseItemCommand = ReactiveCommand.Create<TranslationResultItem>(RemoveItem);
         CopyItemTextCommand = ReactiveCommand.CreateFromTask<object?>(ExecuteCopyAsync);
         PinItemCommand = ReactiveCommand.CreateFromTask<TranslationResultItem>(ExecutePinAsync);
+        LargerTranslationTextCommand = ReactiveCommand.Create<TranslationResultItem>(item => ChangeTextSize(item, larger: true));
+        SmallerTranslationTextCommand = ReactiveCommand.Create<TranslationResultItem>(item => ChangeTextSize(item, larger: false));
     }
 
     public void AddItems(System.Collections.Generic.IEnumerable<TranslationResultItem> items)
@@ -71,6 +80,21 @@ internal sealed class FloatingTranslationLayerViewModel : ViewModelBase
             Items.Add(item);
         }
     }
+
+    /// <summary>Fits the text to a box the user just resized; the box keeps the size they gave it.</summary>
+    public void FitTextToResizedBox(TranslationResultItem item)
+        => TranslationTextLayoutHelper.Fit(item, ScreenOf(item), grow: false);
+
+    private void ChangeTextSize(TranslationResultItem? item, bool larger)
+    {
+        if (item != null)
+        {
+            TranslationTextLayoutHelper.ChangeFontSize(item, ScreenOf(item), larger);
+        }
+    }
+
+    private Rect ScreenOf(TranslationResultItem item)
+        => TranslationTextLayoutHelper.ScreenOf(item.SourceBounds, Screens, ViewportSize);
 
     public void ClearAll()
     {

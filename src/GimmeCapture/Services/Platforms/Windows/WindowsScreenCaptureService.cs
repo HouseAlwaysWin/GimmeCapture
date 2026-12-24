@@ -8,7 +8,6 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Threading.Tasks;
 using GimmeCapture.Services.Abstractions;
 using GimmeCapture.Services.Core.Infrastructure;
@@ -362,7 +361,7 @@ public class WindowsScreenCaptureService : IScreenCaptureService
                     var relBounds = new Rect(sel.Bounds.Position - region.Position, sel.Bounds.Size);
                     if (relBounds.Width <= 0 || relBounds.Height <= 0) continue;
 
-                    DrawTranslationBox(canvas, relBounds, sel.TranslatedText, sel.DisplayFontSize > 0 ? sel.DisplayFontSize : sel.InferredFontSize, scale);
+                    TranslationBoxRenderer.Draw(canvas, relBounds, sel.TranslatedText, sel.DisplayFontSize > 0 ? sel.DisplayFontSize : sel.InferredFontSize, scale);
                 }
             }
 
@@ -376,7 +375,7 @@ public class WindowsScreenCaptureService : IScreenCaptureService
                     var relBounds = new Rect(block.Bounds.Position - region.Position, block.Bounds.Size);
                     if (relBounds.Width <= 0 || relBounds.Height <= 0) continue;
 
-                    DrawTranslationBox(canvas, relBounds, block.TranslatedText, block.InferredFontSize, scale);
+                    TranslationBoxRenderer.Draw(canvas, relBounds, block.TranslatedText, block.InferredFontSize, scale);
                 }
             }
 
@@ -394,96 +393,6 @@ public class WindowsScreenCaptureService : IScreenCaptureService
         }
 
         return bitmap;
-    }
-
-    private void DrawTranslationBox(SKCanvas canvas, Rect relBounds, string text, double fontSize, float scale)
-    {
-        // UI matches: solid black translation text background, CornerRadius 4, Padding 6, Margin 4
-        // The relBounds already represents the text region.
-        
-        float padding = 6.0f * scale;
-        float cornerRadius = 4.0f * scale;
-        
-        using var paint = new SKPaint
-        {
-            Color = SKColors.Black,
-            IsAntialias = true,
-            Style = SKPaintStyle.Fill
-        };
-
-        // Text rendering setup
-        using var textPaint = new SKPaint
-        {
-            Color = SKColors.White,
-            IsAntialias = true,
-            Style = SKPaintStyle.Fill
-        };
-
-        // Font setup — cached + shared typeface (do not dispose); only the SKFont wrapper is per-draw.
-        var typeface = GimmeCapture.Services.Core.Rendering.TypefaceCache.Get("Microsoft JhengHei"); // Match UI preference
-        using var font = new SKFont(typeface, (float)(fontSize * scale));
-
-        var lines = WrapText(text, (float)(relBounds.Width * scale - padding * 2), font);
-        float lineHeight = font.Size * 1.5f;
-        var boxRect = new SKRect(
-            (float)(relBounds.X * scale),
-            (float)(relBounds.Y * scale),
-            (float)((relBounds.X + relBounds.Width) * scale),
-            (float)((relBounds.Y + relBounds.Height) * scale));
-        
-        canvas.DrawRoundRect(boxRect, cornerRadius, cornerRadius, paint);
-
-        float textX = boxRect.Left + padding;
-        float textY = boxRect.Top + padding + font.Size;
-
-        foreach (var line in lines)
-        {
-            canvas.DrawText(line, textX, textY, font, textPaint);
-            textY += lineHeight;
-        }
-    }
-
-    private List<string> WrapText(string text, float maxWidth, SKFont font)
-    {
-        var result = new List<string>();
-        var paragraphs = text.Split('\n');
-        foreach (var p in paragraphs)
-        {
-            if (string.IsNullOrWhiteSpace(p))
-            {
-                result.Add("");
-                continue;
-            }
-
-            var words = p.Split(' '); // Simple space-based wrapping for Latin
-            // For CJK, we might need character-based wrapping if there are no spaces
-            
-            var currentLine = new StringBuilder();
-            foreach (var word in words)
-            {
-                var testLine = currentLine.Length == 0 ? word : currentLine + " " + word;
-                if (font.MeasureText(testLine) <= maxWidth)
-                {
-                    currentLine.Append(currentLine.Length == 0 ? word : " " + word);
-                }
-                else
-                {
-                    if (currentLine.Length > 0)
-                    {
-                        result.Add(currentLine.ToString());
-                        currentLine.Clear();
-                        currentLine.Append(word);
-                    }
-                    else
-                    {
-                        // Single word is too wide, force break characters for CJK or just add it
-                        result.Add(word);
-                    }
-                }
-            }
-            if (currentLine.Length > 0) result.Add(currentLine.ToString());
-        }
-        return result;
     }
 
     private void DrawArrow(SKCanvas canvas, SKPoint p1, SKPoint p2, SKPaint paint, float scale)

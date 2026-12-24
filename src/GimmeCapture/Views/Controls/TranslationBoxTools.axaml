@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:m="using:GimmeCapture.Models"
+             xmlns:services="using:GimmeCapture.Services.Core.Infrastructure"
+             x:Class="GimmeCapture.Views.Controls.TranslationBoxTools"
+             x:DataType="m:TranslationBox"
+             x:Name="Root"
+             HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"
+             Cursor="Hand">
+    <!-- A translation box's buttons, shown while the pointer is over the box (GimmeTheme.axaml). -->
+    <UserControl.Styles>
+        <Style Selector="Button">
+            <Setter Property="Theme" Value="{StaticResource SnipToolButton}"/>
+            <Setter Property="MinWidth" Value="24"/>
+            <Setter Property="MinHeight" Value="22"/>
+            <Setter Property="Padding" Value="4,3"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+        <Style Selector="PathIcon">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Height" Value="14"/>
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Orientation="Horizontal" Spacing="2">
+        <Button Command="{Binding #Root.SmallerCommand}" CommandParameter="{Binding}"
+                ToolTip.Tip="{Binding [TranslationTextSmaller], Source={x:Static services:LocalizationService.Instance}}">
+            <PathIcon Data="M5.12,14L7.5,7.67L9.87,14M6.5,5L1,19H3.25L4.37,16H10.62L11.75,19H14L8.5,5H6.5M18,17L23,11.93L21.59,10.5L19,13.1V7H17V13.1L14.41,10.5L13,11.93L18,17Z"/>
+        </Button>
+        <Button Command="{Binding #Root.LargerCommand}" CommandParameter="{Binding}"
+                ToolTip.Tip="{Binding [TranslationTextLarger], Source={x:Static services:LocalizationService.Instance}}">
+            <PathIcon Data="M5.12,14L7.5,7.67L9.87,14M6.5,5L1,19H3.25L4.37,16H10.62L11.75,19H14L8.5,5H6.5M18,7L13,12.07L14.41,13.5L17,10.9V17H19V10.9L21.59,13.5L23,12.07L18,7Z"/>
+        </Button>
+        <Button Command="{Binding #Root.CopyCommand}" CommandParameter="{Binding}"
+                ToolTip.Tip="{Binding [CopyTranslation], Source={x:Static services:LocalizationService.Instance}}">
+            <PathIcon Data="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"/>
+        </Button>
+        <Button Command="{Binding #Root.CloseCommand}" CommandParameter="{Binding}"
+                ToolTip.Tip="{Binding [MenuClose], Source={x:Static services:LocalizationService.Instance}}">
+            <PathIcon Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"/>
+        </Button>
+    </StackPanel>
+</UserControl>

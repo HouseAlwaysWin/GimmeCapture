@@ -41,6 +41,14 @@ public sealed class TranslationResultLayerService : ITranslationResultLayerServi
         vm.ScreenOffset = screenOffset;
         vm.ViewportSize = viewportSize;
         vm.VisualScaling = visualScaling;
+        double scaling = visualScaling > 0 ? visualScaling : 1.0;
+        vm.Screens = window.Screens.All
+            .Select(screen => new Rect(
+                (screen.Bounds.X - screenOffset.X) / scaling,
+                (screen.Bounds.Y - screenOffset.Y) / scaling,
+                screen.Bounds.Width / scaling,
+                screen.Bounds.Height / scaling))
+            .ToList();
         vm.BorderColor = borderColor;
         vm.CopyAction = copyAction;
         vm.PinAction = pinAction;

@@ -484,6 +484,8 @@
   "TranslateModeAudio": "音声モード",
   "MenuPinTranslation": "翻訳結果をピン留め",
   "CopyTranslation": "翻訳テキストをコピー",
+  "TranslationTextSmaller": "文字を小さく",
+  "TranslationTextLarger": "文字を大きく",
   "CaptureModeTranslation": "キャプチャモード：翻訳",
   "StatusTranslateFailed": "翻訳失敗",
   "StatusTranslateNoText": "認識可能なテキストが見つかりません",

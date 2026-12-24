@@ -18,36 +18,8 @@ public enum TranslationTool
 /// <summary>
 /// 翻譯模式下使用者圈選的矩形區域
 /// </summary>
-public class UserSelectionRect : ReactiveObject
+public class UserSelectionRect : TranslationBox
 {
-    private Rect _bounds;
-    public Rect Bounds
-    {
-        get => _bounds;
-        set => this.RaiseAndSetIfChanged(ref _bounds, value);
-    }
-
-    private bool _isTranslated;
-    public bool IsTranslated
-    {
-        get => _isTranslated;
-        set => this.RaiseAndSetIfChanged(ref _isTranslated, value);
-    }
-
-    private bool _isAudioPanel;
-    public bool IsAudioPanel
-    {
-        get => _isAudioPanel;
-        set => this.RaiseAndSetIfChanged(ref _isAudioPanel, value);
-    }
-
-    private string _translatedText = string.Empty;
-    public string TranslatedText
-    {
-        get => _translatedText;
-        set => this.RaiseAndSetIfChanged(ref _translatedText, value);
-    }
-
     private bool _isAutoDetectEnabled;
     public bool IsAutoDetectEnabled
     {
@@ -55,46 +27,11 @@ public class UserSelectionRect : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref _isAutoDetectEnabled, value);
     }
 
-    private double _estimatedTextHeight;
-    public double EstimatedTextHeight
-    {
-        get => _estimatedTextHeight;
-        set => this.RaiseAndSetIfChanged(ref _estimatedTextHeight, value);
-    }
-
     private string _lastOcrText = string.Empty;
     public string LastOcrText
     {
         get => _lastOcrText;
         set => this.RaiseAndSetIfChanged(ref _lastOcrText, value);
-    }
-    
-    private string _originalText = string.Empty;
-    public string OriginalText
-    {
-        get => _originalText;
-        set => this.RaiseAndSetIfChanged(ref _originalText, value);
-    }
-    
-    private double _inferredFontSize = 12.0;
-    public double InferredFontSize
-    {
-        get => _inferredFontSize;
-        set => this.RaiseAndSetIfChanged(ref _inferredFontSize, value);
-    }
-
-    private double _displayFontSize = 12.0;
-    public double DisplayFontSize
-    {
-        get => _displayFontSize;
-        set => this.RaiseAndSetIfChanged(ref _displayFontSize, value);
-    }
-
-    private bool _isTextOverflowing;
-    public bool IsTextOverflowing
-    {
-        get => _isTextOverflowing;
-        set => this.RaiseAndSetIfChanged(ref _isTextOverflowing, value);
     }
     
     private byte[]? _lastPixels;

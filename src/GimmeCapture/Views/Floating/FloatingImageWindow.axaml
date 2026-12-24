@@ -217,7 +217,7 @@
                             <Border x:Name="PinnedTextOverlay"
                                     IsVisible="{Binding PinnedText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                                    Padding="10" Background="#CC000000" CornerRadius="4"
+                                    Padding="7,5" Background="#CC000000" CornerRadius="4"
                                     IsHitTestVisible="True" ZIndex="10"
                                     MaxWidth="{Binding ScrollContentWidth}"
                                     MaxHeight="{Binding ScrollContentHeight}">

@@ -63,7 +63,7 @@ public sealed class TranslationSelectionMonitor : ITranslationSelectionMonitor
         {
             ct.ThrowIfCancellationRequested();
 
-            var rect = selection.Bounds;
+            var rect = selection.SourceBounds;
             if (rect.Width <= 10 || rect.Height <= 10)
             {
                 continue;
