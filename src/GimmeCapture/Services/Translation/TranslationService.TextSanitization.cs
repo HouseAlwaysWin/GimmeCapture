@@ -28,7 +28,7 @@ public partial class TranslationService
         }
 
         string trimmed = translated.Trim();
-        if (IsObviousPromptOrControlText(trimmed) || LooksLikeTranslationMetaOrAssistantReply(trimmed, target))
+        if (IsObviousPromptOrControlText(trimmed) || LooksLikeTranslationMetaOrAssistantReply(original, trimmed, target))
         {
             return false;
         }
@@ -137,9 +137,9 @@ public partial class TranslationService
         }
 
         string cleaned = CollapseRepeatedTranslationArtifacts(original, line.Trim());
-        cleaned = StripRomanizedGlosses(cleaned, target);
+        cleaned = StripRomanizedGlosses(original, cleaned);
         cleaned = TrimTranslationArtifacts(cleaned);
-        if (IsObviousPromptOrControlText(cleaned) || LooksLikeTranslationMetaOrAssistantReply(cleaned, target))
+        if (IsObviousPromptOrControlText(cleaned) || LooksLikeTranslationMetaOrAssistantReply(original, cleaned, target))
         {
             return string.Empty;
         }
@@ -220,7 +220,8 @@ public partial class TranslationService
         return TrimSourceArtifacts(cleaned);
     }
 
-    private static string StripRomanizedGlosses(string line, TranslationLanguage target)
+    // Latin letters the original has too, such as "(NVENC)" or ": report.pdf", are part of the text and not a gloss.
+    private static string StripRomanizedGlosses(string original, string line)
     {
         if (string.IsNullOrWhiteSpace(line))
         {
@@ -233,12 +234,13 @@ public partial class TranslationService
         }
 
         string cleaned = line.Trim();
-        cleaned = RemoveBracketedLatinGlossSegments(cleaned);
-        cleaned = StripTrailingLatinGlossSegment(cleaned);
+        string normalizedOriginal = NormalizeTranslationComparisonText(original);
+        cleaned = RemoveBracketedLatinGlossSegments(cleaned, normalizedOriginal);
+        cleaned = StripTrailingLatinGlossSegment(cleaned, normalizedOriginal);
         return TrimTranslationArtifacts(cleaned);
     }
 
-    private static string RemoveBracketedLatinGlossSegments(string value)
+    private static string RemoveBracketedLatinGlossSegments(string value, string normalizedOriginal)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -274,7 +276,8 @@ public partial class TranslationService
                 }
 
                 string inner = result.Substring(start + 1, end - start - 1);
-                if (!ContainsLatinLetter(inner) || ContainsCjk(inner) || ContainsHangul(inner))
+                if (!ContainsLatinLetter(inner) || ContainsCjk(inner) || ContainsHangul(inner)
+                    || IsInOriginal(inner, normalizedOriginal))
                 {
                     searchStart = end + 1;
                     continue;
@@ -292,7 +295,7 @@ public partial class TranslationService
         return result;
     }
 
-    private static string StripTrailingLatinGlossSegment(string value)
+    private static string StripTrailingLatinGlossSegment(string value, string normalizedOriginal)
     {
         if (string.IsNullOrWhiteSpace(value))
         {
@@ -327,7 +330,8 @@ public partial class TranslationService
             if ((ContainsCjk(left) || ContainsHangul(left))
                 && ContainsLatinLetter(right)
                 && !ContainsCjk(right)
-                && !ContainsHangul(right))
+                && !ContainsHangul(right)
+                && !IsInOriginal(right, normalizedOriginal))
             {
                 return left;
             }
@@ -335,6 +339,9 @@ public partial class TranslationService
 
         return value;
     }
+
+    private static bool IsInOriginal(string segment, string normalizedOriginal) =>
+        normalizedOriginal.Contains(NormalizeTranslationComparisonText(segment), StringComparison.Ordinal);
 
     private static string TrimTranslationArtifacts(string value)
     {
@@ -399,7 +406,7 @@ public partial class TranslationService
         return translatedLines.Length > Math.Max(originalLines.Length + 1, originalLines.Length * 2);
     }
 
-    private static bool LooksLikeTranslationMetaOrAssistantReply(string line, TranslationLanguage target)
+    private static bool LooksLikeTranslationMetaOrAssistantReply(string original, string line, TranslationLanguage target)
     {
         if (string.IsNullOrWhiteSpace(line))
         {
@@ -440,11 +447,7 @@ public partial class TranslationService
             "翻訳結果",
             "以下の通り",
             "以下は",
-            "以下を",
-            "説明",
-            "解説",
-            "summary",
-            "note"
+            "以下を"
         ];
 
         foreach (string marker in genericMarkers)
@@ -452,6 +455,21 @@ public partial class TranslationService
             if (normalized.Contains(NormalizeTranslationComparisonText(marker), StringComparison.Ordinal))
             {
                 return true;
+            }
+        }
+
+        // Words any text can have, so they mark a comment of the model's own only as a label the original has none of.
+        // Looked for anywhere, "note" threw out every translation with Notepad in it.
+        ReadOnlySpan<string> labels = ["summary", "note", "説明", "解説"];
+        if (original.AsSpan().IndexOfAny(':', '：') < 0)
+        {
+            foreach (string label in labels)
+            {
+                if (trimmed.StartsWith(label, StringComparison.OrdinalIgnoreCase)
+                    && trimmed.AsSpan(label.Length).TrimStart() is [':' or '：', ..])
+                {
+                    return true;
+                }
             }
         }
 
@@ -864,7 +882,7 @@ public partial class TranslationService
         }
 
         string trimmed = translated.Trim();
-        if (IsObviousPromptOrControlText(trimmed) || LooksLikeTranslationMetaOrAssistantReply(trimmed, target))
+        if (IsObviousPromptOrControlText(trimmed) || LooksLikeTranslationMetaOrAssistantReply(original, trimmed, target))
         {
             return string.Empty;
         }

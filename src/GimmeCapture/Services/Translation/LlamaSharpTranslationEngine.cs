@@ -56,6 +56,8 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
 
     public bool IsModelLoaded => _executor != null && _weights != null;
 
+    private int ContextSize => Math.Clamp(_settingsService.Settings.LlamaContextSize, 512, 8192);
+
     public LlamaSharpTranslationEngine(
         AIResourceService aiResourceService,
         IAppSettingsService settingsService,
@@ -101,7 +103,9 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         // A disposed engine must not quietly load a multi-GB model again that nothing will ever free.
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        var cacheKey = $"{TranslationPromptCacheVersion}|{_cache.BuildKey(EngineType, sourceLang, targetLang, text)}";
+        // With the model's file, so that a text translated again after picking another model is translated by that one.
+        string modelFile = System.IO.Path.GetFileName(_aiResourceService.GetSelectedLlamaModelPath());
+        var cacheKey = $"{TranslationPromptCacheVersion}|{modelFile}|{_cache.BuildKey(EngineType, sourceLang, targetLang, text)}";
         if (_cache.TryGet(cacheKey, out var cached))
         {
             return cached;
@@ -114,6 +118,49 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
             return string.Empty;
         }
 
+        var chunks = TranslationChunks.Split(text, TranslationChunks.BudgetFor(ContextSize));
+        string result;
+        if (chunks.Count == 1)
+        {
+            result = await TranslateChunkAsync(text, sourceLang, targetLang, ct);
+        }
+        else
+        {
+            var joined = new StringBuilder();
+            foreach (var chunk in chunks)
+            {
+                string translated = await TranslateChunkAsync(chunk.Text, sourceLang, targetLang, ct);
+                if (string.IsNullOrWhiteSpace(translated))
+                {
+                    // Part of a text missing with nothing to say so is worse than none: the caller then falls back.
+                    return string.Empty;
+                }
+
+                if (joined.Length > 0)
+                {
+                    joined.Append(chunk.StartsLine ? "\n" : targetLang is TranslationLanguage.English or TranslationLanguage.Korean ? " " : string.Empty);
+                }
+
+                joined.Append(translated);
+            }
+
+            result = joined.ToString();
+        }
+
+        if (ShouldCacheTranslation(text, result, targetLang))
+        {
+            _cache.Set(cacheKey, result);
+        }
+
+        return result;
+    }
+
+    private async Task<string> TranslateChunkAsync(
+        string text,
+        OCRLanguage sourceLang,
+        TranslationLanguage targetLang,
+        CancellationToken ct)
+    {
         string targetLangName = GetTargetLanguageName(targetLang);
         string sourceLangName = ResolveSourceLanguageForPrompt(text, sourceLang);
         // Hy-MT and TranslateGemma, made for translating, have prompts of their own. Every other model gets the instructions
@@ -139,11 +186,6 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
             }
         }
 
-        if (ShouldCacheTranslation(text, result, targetLang))
-        {
-            _cache.Set(cacheKey, result);
-        }
-
         return result;
     }
 
@@ -160,7 +202,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
 
         var inference = new InferenceParams
         {
-            MaxTokens = EstimateMaxTokens(sourceText),
+            MaxTokens = TranslationChunks.MaxAnswerTokens(sourceText),
             AntiPrompts =
             [
                 TranslationEndMarker,
@@ -226,6 +268,9 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
             }
         }
 
+        // A generation cancelled between two tokens ends like a finished one, with part of the text. Returned, that part was
+        // kept as the translation, and the next press on the same text showed it again.
+        ct.ThrowIfCancellationRequested();
         return CleanupTranslationResult(sb.ToString());
     }
 
@@ -291,7 +336,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         var settings = _settingsService.Settings;
         var parameters = new ModelParams(modelPath)
         {
-            ContextSize = (uint)Math.Clamp(settings.LlamaContextSize, 512, 8192),
+            ContextSize = (uint)ContextSize,
             GpuLayerCount = Math.Max(0, settings.LlamaGpuLayers)
         };
 
@@ -627,17 +672,6 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         }
 
         return !ShouldRetryWithMinimalPrompt(sourceText, trimmed, targetLang);
-    }
-
-    private static int EstimateMaxTokens(string text)
-    {
-        int length = string.IsNullOrWhiteSpace(text) ? 0 : text.Trim().Length;
-        if (length <= 0)
-        {
-            return 48;
-        }
-
-        return Math.Clamp(length * 4, 24, 192);
     }
 
     private static string CollapseRepeatedLines(string value)

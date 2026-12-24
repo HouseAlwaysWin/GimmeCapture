@@ -104,6 +104,35 @@ public sealed class TranslationSanitizationTests
         Assert.Contains("你好", result);
     }
 
+    [Theory]
+    [InlineData("Open the log file with Notepad.", "使用 Notepad 開啟日誌檔")]
+    [InlineData("Hardware encoding (NVENC) is not available.", "硬體編碼（NVENC）無法使用")]
+    [InlineData("File name: report.pdf", "檔名: report.pdf")]
+    [InlineData("Sign in with Google / GitHub", "使用 Google 登入 / GitHub")]
+    [InlineData("Note: restart the app.", "Note: 請重新啟動應用程式")]
+    public void Sanitize_KeepsLatinWordsOfTheOriginal(string original, string translated)
+    {
+        // Each of these lost the word, or the whole line: "note" anywhere made a line the model's own comment, and
+        // Latin letters in brackets or after a colon were taken for a romanized gloss.
+        string result = TranslationService.SanitizeTranslationCandidateCore(original, translated, TranslationLanguage.TraditionalChinese);
+
+        Assert.Equal(translated, result);
+        Assert.True(TranslationService.IsTranslationAcceptableCore(original, result, TranslationLanguage.TraditionalChinese));
+    }
+
+    [Theory]
+    [InlineData("Product description", "製品の説明", TranslationLanguage.Japanese)]
+    [InlineData("筆記本已儲存", "The notebook has been saved", TranslationLanguage.English)]
+    public void Acceptable_OrdinaryWordsThatAlsoStartAComment_AreAccepted(string original, string translated, TranslationLanguage target)
+        => Assert.True(TranslationService.IsTranslationAcceptableCore(original, translated, target));
+
+    [Theory]
+    [InlineData("Export as JSON", "匯出為 JSON", false)]
+    [InlineData("Default audio output", "預設音訊 output 裝置", false)]
+    [InlineData("Hello", "output only 你好", true)]
+    public void SelectionResult_IsRejectedForPromptWords_OnlyWhenTheOriginalHasNone(string original, string translated, bool rejected)
+        => Assert.Equal(rejected, GimmeCapture.ViewModels.Main.SnipWindowViewModel.ShouldRejectTranslatedSelectionResult(translated, original));
+
     // ---------- TryPromoteBestEffortTranslationCore ----------
 
     [Theory]

@@ -229,7 +229,7 @@ public partial class SnipWindowViewModel
     }
 }
 
-    private static bool ShouldRejectTranslatedSelectionResult(string translatedText, string originalText)
+    internal static bool ShouldRejectTranslatedSelectionResult(string translatedText, string originalText)
     {
         if (string.IsNullOrWhiteSpace(translatedText))
         {
@@ -324,8 +324,9 @@ public partial class SnipWindowViewModel
 
         foreach (var marker in rejectedMarkers)
         {
-            if (normalizedLine.StartsWith(marker, StringComparison.OrdinalIgnoreCase)
-                || normalizedLine.Contains(marker, StringComparison.OrdinalIgnoreCase))
+            // A word of the original's is no sign of the prompt: "Export as JSON" is translated with JSON in it.
+            if (normalizedLine.Contains(marker, StringComparison.OrdinalIgnoreCase)
+                && !normalizedOriginal.Contains(marker, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }

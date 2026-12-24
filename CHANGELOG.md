@@ -9,6 +9,19 @@
 
 ---
 
+## Unreleased
+
+### 🌐 Translation
+
+- **A long text is translated to its end.** Every translation stopped after 192 tokens, about 230 Chinese characters, with
+  nothing to say that the rest was missing: of an English text of 929 characters, the last two sentences were gone. It now
+  has the room the text needs, and a text too long for the model at once is translated a part at a time.
+- **Names and values stay in the translation.** Clean-up meant for a model's own remarks threw out any line with "note"
+  in it, such as one about Notepad, and dropped English in brackets, like (NVENC), or after a colon, like a file name.
+  "Export as JSON" was reported as a failed translation. English that is in the original now stays.
+- **A cancelled translation no longer comes back cut short.** The part made so far could be kept and shown for the same
+  text during the next ten minutes. Picking another model also translates again instead of showing the last one's answer.
+
 ## v0.76.0 - 2026-12-24
 
 ### 🎬 Video editing
