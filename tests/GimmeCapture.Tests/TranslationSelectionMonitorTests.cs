@@ -33,7 +33,8 @@ public sealed class TranslationSelectionMonitorTests
                 1.0,
                 OCRLanguage.Japanese,
                 TranslationLanguage.English,
-                It.IsAny<CancellationToken>()))
+                It.IsAny<CancellationToken>(),
+                It.IsAny<Action<TranslatedBlock>?>()))
             .ReturnsAsync((
                 new List<TranslatedBlock>
                 {
@@ -84,7 +85,8 @@ public sealed class TranslationSelectionMonitorTests
             .ReturnsAsync(true);
         translationSession
             .Setup(service => service.AnalyzeAndTranslateAsync(
-                It.IsAny<SKBitmap>(), 1.0, It.IsAny<OCRLanguage>(), It.IsAny<TranslationLanguage>(), It.IsAny<CancellationToken>()))
+                It.IsAny<SKBitmap>(), 1.0, It.IsAny<OCRLanguage>(), It.IsAny<TranslationLanguage>(), It.IsAny<CancellationToken>(),
+                It.IsAny<Action<TranslatedBlock>?>()))
             .ReturnsAsync((new List<TranslatedBlock>(), string.Empty));
 
         await new TranslationSelectionMonitor(captureService.Object, translationSession.Object).ProcessAsync(
@@ -135,7 +137,8 @@ public sealed class TranslationSelectionMonitorTests
                 It.IsAny<double>(),
                 It.IsAny<OCRLanguage>(),
                 It.IsAny<TranslationLanguage>(),
-                It.IsAny<CancellationToken>()),
+                It.IsAny<CancellationToken>(),
+                It.IsAny<Action<TranslatedBlock>?>()),
             Times.Never);
     }
 

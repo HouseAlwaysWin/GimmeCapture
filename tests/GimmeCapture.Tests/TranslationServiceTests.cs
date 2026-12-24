@@ -77,6 +77,22 @@ public sealed class TranslationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task ATranslationIsShownWhileItIsMade_AtTheSizeOfWhatWasRead()
+    {
+        _engine.Parts = [HelloInChinese];
+        _engine.Answer = text => text == Merged ? HelloInChinese + "\n" + MorningInChinese : text;
+        using var sut = CreateService();
+        using var bitmap = new SKBitmap(200, 100);
+        var parts = new List<TranslatedBlock>();
+
+        var (blocks, _) = await sut.AnalyzeAndTranslateAsync(bitmap, onPartial: parts.Add);
+
+        var part = Assert.Single(parts);
+        Assert.Equal(HelloInChinese, part.TranslatedText);
+        Assert.Equal(Assert.Single(blocks).InferredFontSize, part.InferredFontSize);
+    }
+
+    [Fact]
     public async Task WarmUpAsync_StartsLoadingTheTranslationModel()
     {
         // Alongside OCR, rather than once OCR has read the text, so a first press does not wait for the two in turn.

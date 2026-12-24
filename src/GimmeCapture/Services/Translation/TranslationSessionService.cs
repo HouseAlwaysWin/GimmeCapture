@@ -140,11 +140,12 @@ public sealed class TranslationSessionService : ITranslationSessionService
         double scale,
         OCRLanguage sourceLanguage,
         TranslationLanguage targetLanguage,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Action<TranslatedBlock>? onPartial = null)
     {
         ApplyLanguages(sourceLanguage, targetLanguage);
         _translationService.SetOcrWarmHold(_ocrWarmHoldActive);
-        return _translationService.AnalyzeAndTranslateAsync(bitmap, scale, ct);
+        return _translationService.AnalyzeAndTranslateAsync(bitmap, scale, ct, onPartial);
     }
 
     public void Dispose()

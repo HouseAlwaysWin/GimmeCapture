@@ -22,6 +22,9 @@ internal sealed class FakeTranslationModelEngine : ITranslationModelEngine
     /// <summary>The translation of each text; by default the text itself, untranslated.</summary>
     public Func<string, string> Answer { get; set; } = static text => text;
 
+    /// <summary>What it shows of each translation before the answer.</summary>
+    public IReadOnlyList<string> Parts { get; set; } = [];
+
     public TranslationEngine EngineType => TranslationEngine.LlamaSharp;
 
     public bool IsModelLoaded { get; set; }
@@ -50,11 +53,17 @@ internal sealed class FakeTranslationModelEngine : ITranslationModelEngine
         string text,
         OCRLanguage sourceLang,
         TranslationLanguage targetLang,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        Action<string>? onPartial = null)
     {
         lock (_lock)
         {
             _requests.Add(text);
+        }
+
+        foreach (string part in Parts)
+        {
+            onPartial?.Invoke(part);
         }
 
         return Task.FromResult(Answer(text));

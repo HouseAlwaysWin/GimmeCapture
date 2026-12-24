@@ -88,6 +88,24 @@ public sealed class LlamaSharpTranslationBenchmarkTests : IDisposable
             _output.WriteLine($"{ms,7:F0} ms  {text}  ->  {result}");
         }
 
+        // A paragraph, as it is shown while the model writes it.
+        const string paragraph =
+            "Your changes are saved automatically while you work. If the connection is lost, the app keeps a copy on this " +
+            "computer and uploads it as soon as you are online again. You can also save a copy yourself at any time from the " +
+            "File menu, or go back to an earlier version from the history.";
+        var parts = new List<(double Ms, string Text)>();
+        sw.Restart();
+        string whole = await engine.TranslateAsync(
+            paragraph, OCRLanguage.English, TranslationLanguage.TraditionalChinese,
+            onPartial: part => parts.Add((sw.Elapsed.TotalMilliseconds, part)));
+        _output.WriteLine($"paragraph: first part at {parts[0].Ms:F0} ms, whole at {sw.Elapsed.TotalMilliseconds:F0} ms, {parts.Count} parts");
+        foreach (var (ms, text) in parts.Where((_, i) => i % 5 == 0))
+        {
+            _output.WriteLine($"  {ms,6:F0} ms  {text}");
+        }
+
+        _output.WriteLine($"  whole      {whole}");
+
         times.Sort();
         _output.WriteLine($"median {times[times.Count / 2]:F0} ms, total {times.Sum():F0} ms over {times.Count} sentences");
 
@@ -100,6 +118,8 @@ public sealed class LlamaSharpTranslationBenchmarkTests : IDisposable
                 source == OCRLanguage.Japanese && result.Any(static c => c is >= '぀' and <= 'ヿ'),
                 $"Came back in Japanese: {text} -> {result}");
         }
+
+        Assert.StartsWith(parts[^1].Text[..(parts[^1].Text.Length / 2)], whole, StringComparison.Ordinal);
 
         // The sentence that once came back as the unrelated button label "保存して閉じる" (save and close): it is about
         // the settings being saved, so a faithful translation has to mention them.

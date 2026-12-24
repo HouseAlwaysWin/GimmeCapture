@@ -24,13 +24,12 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
 
     /// <summary>
     /// How long the model stays loaded after its last use. The app keeps one engine for the whole run, and the end of
-    /// a translate press no longer frees the model, so this countdown is what gives the memory back. Two minutes, as
-    /// for OCR's sessions, covers a working rhythm of presses without loading the 1.3-7 GB model again for each. It also
-    /// has to stay shorter than <see cref="ProcessMemoryTrimService.IdleTrimDelay"/>: every use of the model counts as
-    /// activity for that trim, so the model is always gone before an idle trim runs, rather than having its weights
-    /// pushed out of memory for the next press to fault back in.
+    /// a translate press no longer frees the model, so this countdown is what gives the memory back. It was two minutes,
+    /// as for OCR's sessions: reading something with a text to translate every few minutes loaded the 1.3 GB model again
+    /// each time. An idle trim can now run while the model is loaded, which costs the model nothing: a trim collects the
+    /// managed heap, and takes no memory still in use away (<see cref="ProcessMemoryTrimService.CanReturnFreedMemory"/>).
     /// </summary>
-    internal static readonly TimeSpan UnloadIdleDelay = TimeSpan.FromMinutes(2);
+    internal static readonly TimeSpan UnloadIdleDelay = TimeSpan.FromMinutes(10);
 
     public TranslationEngine EngineType => TranslationEngine.LlamaSharp;
 
@@ -85,7 +84,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
     /// Restarts the idle countdown, and counts as activity for the process's idle trim. Called as a use starts and
     /// again as a load or a generation lets go of the model: the unloader leaves a model in use alone, so a use longer
     /// than the idle delay would otherwise leave it loaded with no countdown left. With every use reported at both
-    /// ends, the model is also always unloaded before an idle trim could push its weights out of memory.
+    /// ends, no idle trim runs, and pauses it, while one is going on.
     /// </summary>
     private void NoteModelUse()
     {
@@ -93,7 +92,12 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         _idleUnload.NotifyUse();
     }
 
-    public async Task<string> TranslateAsync(string text, OCRLanguage sourceLang, TranslationLanguage targetLang, CancellationToken ct = default)
+    public async Task<string> TranslateAsync(
+        string text,
+        OCRLanguage sourceLang,
+        TranslationLanguage targetLang,
+        CancellationToken ct = default,
+        Action<string>? onPartial = null)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -122,26 +126,23 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         string result;
         if (chunks.Count == 1)
         {
-            result = await TranslateChunkAsync(text, sourceLang, targetLang, ct);
+            result = await TranslateChunkAsync(text, sourceLang, targetLang, ct, onPartial);
         }
         else
         {
             var joined = new StringBuilder();
             foreach (var chunk in chunks)
             {
-                string translated = await TranslateChunkAsync(chunk.Text, sourceLang, targetLang, ct);
+                string before = joined.Length == 0 ? string.Empty : joined + Between(chunk.StartsLine, targetLang);
+                string translated = await TranslateChunkAsync(
+                    chunk.Text, sourceLang, targetLang, ct, onPartial == null ? null : part => onPartial(before + part));
                 if (string.IsNullOrWhiteSpace(translated))
                 {
                     // Part of a text missing with nothing to say so is worse than none: the caller then falls back.
                     return string.Empty;
                 }
 
-                if (joined.Length > 0)
-                {
-                    joined.Append(chunk.StartsLine ? "\n" : targetLang is TranslationLanguage.English or TranslationLanguage.Korean ? " " : string.Empty);
-                }
-
-                joined.Append(translated);
+                joined.Clear().Append(before).Append(translated);
             }
 
             result = joined.ToString();
@@ -155,11 +156,15 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         return result;
     }
 
+    private static string Between(bool startsLine, TranslationLanguage targetLang) =>
+        startsLine ? "\n" : targetLang is TranslationLanguage.English or TranslationLanguage.Korean ? " " : string.Empty;
+
     private async Task<string> TranslateChunkAsync(
         string text,
         OCRLanguage sourceLang,
         TranslationLanguage targetLang,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<string>? onPartial)
     {
         string targetLangName = GetTargetLanguageName(targetLang);
         string sourceLangName = ResolveSourceLanguageForPrompt(text, sourceLang);
@@ -174,7 +179,9 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
             : isTranslationModel
                 ? BuildTranslateGemmaPrompt(text, sourceLang, targetLang)
                 : ApplyChatTemplate(chatTemplate, BuildTranslationPrompt(text, sourceLangName, targetLangName, targetLang));
-        string result = await TranslateWithPromptAsync(prompt, text, isTranslationModel, ct);
+        // A translation model writes the translation and nothing else. Any other can think aloud, quote or explain first,
+        // which only the finished answer can be cleaned of.
+        string result = await TranslateWithPromptAsync(prompt, text, isTranslationModel, ct, isTranslationModel ? onPartial : null);
 
         if (!isTranslationModel && ShouldRetryWithMinimalPrompt(text, result, targetLang))
         {
@@ -193,7 +200,8 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         string prompt,
         string sourceText,
         bool useGreedySampling,
-        CancellationToken ct)
+        CancellationToken ct,
+        Action<string>? onPartial = null)
     {
         if (_executor == null)
         {
@@ -228,6 +236,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
         };
 
         var sb = new StringBuilder();
+        var showPart = PartialText.Every(PartialText.Interval, onPartial);
         await _inferLock.WaitAsync(ct);
         try
         {
@@ -240,7 +249,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
             }
 
             if (_generator is { } generator
-                && await generator.TryGenerateAsync(prompt, inference, ct) is { } generated)
+                && await generator.TryGenerateAsync(prompt, inference, ct, showPart) is { } generated)
             {
                 sb.Append(generated);
                 AppLog.Information("Translation.Timings", generator.LastTimings ?? string.Empty);
@@ -250,6 +259,7 @@ public sealed class LlamaSharpTranslationEngine : ITranslationModelEngine
                 await foreach (var token in executor.InferAsync(prompt, inference, ct))
                 {
                     sb.Append(token);
+                    showPart?.Invoke(sb);
                 }
             }
         }

@@ -22,7 +22,8 @@ internal sealed class TranslationEngineRunner
         OCRLanguage sourceLanguage,
         TranslationLanguage targetLanguage,
         TranslationEngine selectedEngine,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<string>? onPartial = null)
     {
         var engine = _engines.AsValueEnumerable()
             .FirstOrDefault(candidate => candidate.EngineType == selectedEngine);
@@ -36,7 +37,8 @@ internal sealed class TranslationEngineRunner
             text,
             sourceLanguage,
             targetLanguage,
-            cancellationToken);
+            cancellationToken,
+            onPartial);
         if (string.IsNullOrEmpty(result))
         {
             AppLog.Information("Translation.EngineReturnedEmpty");

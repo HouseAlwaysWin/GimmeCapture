@@ -25,10 +25,12 @@ public interface ITranslationSessionService : IDisposable
         OCRLanguage sourceLanguage,
         CancellationToken ct = default);
 
+    /// <param name="onPartial">Given the translation so far while the rest is made, on the thread that makes it.</param>
     Task<(List<TranslatedBlock> Blocks, string ErrorKey)> AnalyzeAndTranslateAsync(
         SKBitmap bitmap,
         double scale,
         OCRLanguage sourceLanguage,
         TranslationLanguage targetLanguage,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        Action<TranslatedBlock>? onPartial = null);
 }

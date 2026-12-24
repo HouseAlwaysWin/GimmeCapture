@@ -59,6 +59,32 @@ public class SnipWindowViewModelTests
         Assert.True(closed, "Window should close when right-clicking in Detecting state.");
     }
 
+    // Half a translation reads like a whole one, so a translation stopped halfway leaves nothing behind.
+    [Fact]
+    public void APartOfATranslation_IsShown_ButNeitherKeptNorPinned()
+    {
+        var vm = new SnipWindowViewModel();
+        var drawn = new Rect(100, 100, 400, 60);
+        var box = new UserSelectionRect { Bounds = drawn };
+        vm.UserSelections.Add(box);
+
+        vm.ShowPartialTranslation(
+            box,
+            new TranslatedBlock { TranslatedText = "half a", InferredFontSize = 20 },
+            fit: static sel => sel.GrowTo(sel.Bounds.WithHeight(90)));
+
+        Assert.True(box.IsTranslated);
+        Assert.Equal("half a", box.TranslatedText);
+        Assert.Empty(vm.MaterializePersistentTranslationSelections());
+        Assert.Same(box, Assert.Single(vm.UserSelections));
+
+        vm.ClearPartialTranslation();
+
+        Assert.False(box.IsTranslated);
+        Assert.Equal(string.Empty, box.TranslatedText);
+        Assert.Equal(drawn, box.Bounds);
+    }
+
     [Fact]
     public void RefreshWindowRects_KeepsTopLevelVisualsWhileHoverTargetsChildCandidate()
     {

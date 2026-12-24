@@ -63,7 +63,8 @@ public class TranslationEngineRunnerTests
             string text,
             OCRLanguage sourceLang,
             TranslationLanguage targetLang,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            Action<string>? onPartial = null)
         {
             Calls++;
             LastText = text;

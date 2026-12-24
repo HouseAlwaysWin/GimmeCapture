@@ -13,6 +13,11 @@
 
 ### 🌐 Translation
 
+- **A translation shows while it is being made.** The box stayed empty until the last word: a paragraph that took 14 s now
+  shows its first words after 0.7. A box translated before keeps its text until the new one is whole, and a translation
+  stopped halfway leaves nothing behind.
+- **Translating now and then no longer loads the model again each time.** It stays loaded for ten minutes after its last
+  use instead of two, about 1.3 GB, and a text already translated is answered at once until the app exits.
 - **A translation is never too small to read, and its size can be changed.** The text shrank, down to 6 px, to fit a box the
   size of the original. It now stops at 14 px, and the box grows for the rest, within its screen, or scrolls. Buttons that
   appear over a box, and its right-click menu, make the text larger or smaller, and the box keeps that size. Translating

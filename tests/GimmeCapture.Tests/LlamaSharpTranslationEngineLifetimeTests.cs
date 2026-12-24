@@ -60,13 +60,10 @@ public sealed class LlamaSharpTranslationEngineLifetimeTests : IDisposable
     }
 
     [Fact]
-    public void TheModelOutlivesIdleUseByTwoMinutes_AndIsGoneBeforeAnIdleTrim()
+    public void TheModelOutlivesIdleUseByTenMinutes()
     {
-        // The end of a translate press no longer frees the model, so this countdown is what does. Every use of the
-        // model counts as activity for the idle trim, so with the shorter delay the model is always unloaded before a
-        // trim could push its weights out of memory.
-        Assert.Equal(TimeSpan.FromMinutes(2), LlamaSharpTranslationEngine.UnloadIdleDelay);
-        Assert.True(LlamaSharpTranslationEngine.UnloadIdleDelay < ProcessMemoryTrimService.IdleTrimDelay);
+        // The end of a translate press no longer frees the model, so this countdown is what does.
+        Assert.Equal(TimeSpan.FromMinutes(10), LlamaSharpTranslationEngine.UnloadIdleDelay);
     }
 
     [Fact]

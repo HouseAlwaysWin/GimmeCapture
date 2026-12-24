@@ -170,7 +170,7 @@ public sealed class InMemoryTranslationCacheTests
     [Fact]
     public void Set_PastCapacity_EvictsTheEntryWrittenLongestAgo()
     {
-        var cache = new InMemoryTranslationCache(maxEntries: 3, () => DateTime.UtcNow);
+        var cache = new InMemoryTranslationCache(maxEntries: 3);
         cache.Set("a", "1");
         cache.Set("b", "2");
         cache.Set("c", "3");
@@ -187,7 +187,7 @@ public sealed class InMemoryTranslationCacheTests
     [Fact]
     public void Set_RewritingAKey_MovesItBehindEveryOtherEntry()
     {
-        var cache = new InMemoryTranslationCache(maxEntries: 3, () => DateTime.UtcNow);
+        var cache = new InMemoryTranslationCache(maxEntries: 3);
         cache.Set("a", "1");
         cache.Set("b", "2");
         cache.Set("c", "3");
@@ -201,26 +201,5 @@ public sealed class InMemoryTranslationCacheTests
         Assert.False(cache.TryGet("b", out _));
         Assert.True(cache.TryGet("c", out _));
         Assert.True(cache.TryGet("d", out _));
-    }
-
-    [Fact]
-    public void TryGet_ExpiredEntry_LeavesNoPlaceBehindToEvictItsRewriteEarly()
-    {
-        var now = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var cache = new InMemoryTranslationCache(maxEntries: 2, () => now);
-        cache.Set("a", "1");
-        now += TimeSpan.FromMinutes(11);
-
-        Assert.False(cache.TryGet("a", out _));
-        Assert.Equal(0, cache.OrderCountForTest);
-
-        cache.Set("b", "2");
-        cache.Set("a", "1 again");
-        cache.Set("c", "3");
-
-        Assert.False(cache.TryGet("b", out _));
-        Assert.True(cache.TryGet("a", out string rewritten));
-        Assert.Equal("1 again", rewritten);
-        Assert.True(cache.TryGet("c", out _));
     }
 }

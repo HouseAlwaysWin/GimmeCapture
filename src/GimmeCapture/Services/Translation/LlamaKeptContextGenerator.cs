@@ -54,7 +54,9 @@ internal sealed class LlamaKeptContextGenerator : IDisposable
     /// tokens <paramref name="inference"/> lets it generate do not fit in the context. The caller generates those with
     /// StatelessExecutor, and this context is freed first, so the two are never held at once.
     /// </summary>
-    public async Task<string?> TryGenerateAsync(string prompt, IInferenceParams inference, CancellationToken ct)
+    /// <param name="onText">Given the text so far after each token.</param>
+    public async Task<string?> TryGenerateAsync(
+        string prompt, IInferenceParams inference, CancellationToken ct, Action<StringBuilder>? onText = null)
     {
         var watch = Stopwatch.StartNew();
         bool built = _context == null;
@@ -107,6 +109,8 @@ internal sealed class LlamaKeptContextGenerator : IDisposable
                 {
                     break;
                 }
+
+                onText?.Invoke(text);
 
                 _batch.Clear();
                 _batch.Add(id, nPast++, LLamaSeqId.Zero, true);

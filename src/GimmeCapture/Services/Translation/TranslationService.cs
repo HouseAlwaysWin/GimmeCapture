@@ -134,7 +134,8 @@ public partial class TranslationService : IDisposable
         return Task.FromResult(ResourceReadyResult.Ready());
     }
 
-    public async Task<(List<TranslatedBlock> Blocks, string ErrorKey)> AnalyzeAndTranslateAsync(SKBitmap bitmap, double scale = 1.0, CancellationToken ct = default)
+    public async Task<(List<TranslatedBlock> Blocks, string ErrorKey)> AnalyzeAndTranslateAsync(
+        SKBitmap bitmap, double scale = 1.0, CancellationToken ct = default, Action<TranslatedBlock>? onPartial = null)
     {
         try
         {
@@ -203,6 +204,17 @@ public partial class TranslationService : IDisposable
 
             string mergedText = BuildMergedText(recognizedBlocks);
             var unionBox = GetUnionBox(recognizedBlocks);
+            double inferredFontSize = InferFontSize(recognizedBlocks, scale);
+            Action<string>? showPart = onPartial == null
+                ? null
+                : part =>
+                {
+                    string shown = _translationPipeline.SanitizeTranslation(mergedText, part, _settings.TargetLanguage);
+                    if (!string.IsNullOrWhiteSpace(shown))
+                    {
+                        onPartial(new TranslatedBlock { TranslatedText = shown, InferredFontSize = inferredFontSize });
+                    }
+                };
 
             TranslationMemoryDiagnostics.Log(
                 "translation-llama-before",
@@ -213,7 +225,7 @@ public partial class TranslationService : IDisposable
                 bitmap: bitmap);
             var translated = _translationPipeline.SanitizeTranslation(
                 mergedText,
-                await TranslateAsync(mergedText, ocrLang, ct),
+                await TranslateAsync(mergedText, ocrLang, ct, showPart),
                 _settings.TargetLanguage);
             string bestEffortTranslation = _translationPipeline.PromoteBestEffort(mergedText, translated, _settings.TargetLanguage);
             TranslationMemoryDiagnostics.Log(
@@ -240,19 +252,6 @@ public partial class TranslationService : IDisposable
                 }
 
                 return (CreateOriginalOnlyFallbackBlocks(recognizedBlocks, scale), "StatusTranslateFailedEngine");
-            }
-            double inferredFontSize = 12.0;
-            if (recognizedBlocks.Count > 0)
-            {
-                double totalHeight = 0;
-                foreach (var block in recognizedBlocks)
-                {
-                    totalHeight += block.Box.Height;
-                }
-
-                double averagePixelHeight = totalHeight / recognizedBlocks.Count;
-                inferredFontSize = (averagePixelHeight / scale) * 0.85;
-                inferredFontSize = Math.Clamp(inferredFontSize, 8.0, 72.0);
             }
 
             // A rejected translation goes straight to the per-block fallback. It used to be asked for again first, with
@@ -462,14 +461,27 @@ public partial class TranslationService : IDisposable
         }
     }
 
-    private async Task<string> TranslateAsync(string text, OCRLanguage sourceLang, CancellationToken ct)
+    private static double InferFontSize(List<(SKRectI Box, string Text, float Confidence)> blocks, double scale)
+    {
+        double totalHeight = 0;
+        foreach (var block in blocks)
+        {
+            totalHeight += block.Box.Height;
+        }
+
+        return Math.Clamp(totalHeight / blocks.Count / scale * 0.85, 8.0, 72.0);
+    }
+
+    private async Task<string> TranslateAsync(
+        string text, OCRLanguage sourceLang, CancellationToken ct, Action<string>? onPartial = null)
     {
         return await _translationEngineRunner.TranslateSelectedAsync(
             text,
             sourceLang,
             _settings.TargetLanguage,
             _settings.SelectedTranslationEngine,
-            ct);
+            ct,
+            onPartial);
     }
 
     private string BuildTargetLanguageFallbackText(string text, TranslationLanguage target)

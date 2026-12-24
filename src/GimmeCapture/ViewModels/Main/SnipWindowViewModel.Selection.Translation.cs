@@ -98,6 +98,16 @@ public partial class SnipWindowViewModel
 
                 token.ThrowIfCancellationRequested();
                 double visualScaling = VisualScaling;
+                // A box translated before keeps its text until the new one is whole.
+                Action<TranslatedBlock>? showPart = sel.IsTranslated
+                    ? null
+                    : part => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    {
+                        if (!token.IsCancellationRequested)
+                        {
+                            ShowPartialTranslation(sel, part);
+                        }
+                    });
                 var (blocks, errorKey) = await Task.Run(
                     async () =>
                     {
@@ -112,7 +122,8 @@ public partial class SnipWindowViewModel
                             effectiveScale,
                             settings.SourceLanguage,
                             settings.TargetLanguage,
-                            token);
+                            token,
+                            showPart);
                     },
                     token);
                 
@@ -129,6 +140,7 @@ public partial class SnipWindowViewModel
                 
                 await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
                 {
+                    ClearPartialTranslation();
                     _ocrRawRects = translatedOcrRects;
                     if (ShowOcrResult)
                     {
@@ -205,6 +217,8 @@ public partial class SnipWindowViewModel
         {
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
+                // Stopped or failed halfway: half a translation reads like a whole one.
+                ClearPartialTranslation();
                 // Translation results should not keep OCR search/debug overlays alive after completion.
                 ExitTranslationOcrSearch();
                 AIScanRects = [];
@@ -471,6 +485,37 @@ public partial class SnipWindowViewModel
         }
     }
 
+    // The box showing a translation its model has not finished, if one is.
+    private UserSelectionRect? _partlyTranslated;
+
+    /// <param name="fit">Stands in for fitting the box to its text, which needs fonts a unit test has not got.</param>
+    internal void ShowPartialTranslation(UserSelectionRect sel, TranslatedBlock part, Action<UserSelectionRect>? fit = null)
+    {
+        _partlyTranslated = sel;
+        sel.InferredFontSize = part.InferredFontSize;
+        sel.TranslatedText = part.TranslatedText;
+        sel.IsTranslated = true;
+        (fit ?? AutoFitSelectionToText)(sel);
+        RefreshInteractionRegion();
+    }
+
+    /// <summary>Makes the box what it was before its first part was shown.</summary>
+    internal void ClearPartialTranslation()
+    {
+        if (_partlyTranslated is not { } sel)
+        {
+            return;
+        }
+
+        _partlyTranslated = null;
+        sel.TranslatedText = string.Empty;
+        sel.IsTranslated = false;
+        sel.EstimatedTextHeight = 0;
+        sel.IsTextOverflowing = false;
+        sel.GrowTo(sel.SourceBounds);
+        RefreshInteractionRegion();
+    }
+
     /// <summary>
     /// Fits a box's text to it, and the box to its text where that would be too small to read.
     /// </summary>
@@ -574,7 +619,9 @@ public partial class SnipWindowViewModel
         for (int i = UserSelections.Count - 1; i >= 0; i--)
         {
             var selection = UserSelections[i];
-            if (!selection.IsTranslated || string.IsNullOrWhiteSpace(selection.TranslatedText))
+            if (!selection.IsTranslated
+                || string.IsNullOrWhiteSpace(selection.TranslatedText)
+                || ReferenceEquals(selection, _partlyTranslated))
             {
                 continue;
             }
