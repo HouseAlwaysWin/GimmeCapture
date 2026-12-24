@@ -25,6 +25,15 @@
   of them moves to Hy-MT3, which has to be downloaded once (1.35 GB). A Gemma file already downloaded is left alone, in
   `llm\models` of the AI folder, and may be deleted. A model file of your own still works, a Gemma one included.
 
+### ⚡ Performance
+
+- **The first capture after hours away opens sooner.** Windows gives an idle app's memory to other programs, and the next
+  capture read it back from the disk a little at a time: 1.6 and 3.4 s until the overlay showed, instead of 0.1. The app now
+  looks every five minutes for what it has lost and reads it back in one go, unless the computer is short of memory. On a
+  hard disk that took a tenth of the time. Windows only.
+- **A run's first recording no longer waits for FFmpeg to load,** 4.7 to 6.4 s from a hard disk. Two minutes after a start
+  the app reads its files ahead, once, after the other programs' reads. An app on an SSD does nothing.
+
 ## v0.76.1 - 2026-12-24
 
 ### 🌐 Translation

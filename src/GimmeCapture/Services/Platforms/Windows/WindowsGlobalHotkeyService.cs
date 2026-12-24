@@ -883,6 +883,7 @@ public class WindowsGlobalHotkeyService : IGlobalHotkeyService
         PostToUi(() => OnHotkeyPressed?.Invoke(new HotkeyPress(id, pressedAt)), "Hotkey.Callback");
         // Behind the press, so the stall monitor reads its wait from here even at its slow beat in the tray.
         UiThreadStallMonitor.NotifyInput();
+        MemoryReadBack.OnPress();
     }
 
     private void PostToUi(Action action, string operation)

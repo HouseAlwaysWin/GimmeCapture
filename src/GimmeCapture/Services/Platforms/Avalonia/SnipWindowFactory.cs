@@ -11,6 +11,7 @@ using GimmeCapture.Composition;
 using GimmeCapture.Models;
 using GimmeCapture.Services.Abstractions;
 using GimmeCapture.Services.Core.Infrastructure;
+using GimmeCapture.Services.Core.Media;
 using GimmeCapture.Services.OCR;
 using GimmeCapture.Services.Translation;
 using GimmeCapture.ViewModels.Floating;
@@ -254,7 +255,11 @@ public sealed class SnipWindowFactory : ISnipWindowFactory, IDisposable
         snip.GuardAgainstStuckUi();
         snip.Show();
         // The next capture's window, once this one is done with and the app is idle again.
-        snip.Closed += (_, _) => _preparedWindow.PrepareSoon();
+        snip.Closed += (_, _) =>
+        {
+            _preparedWindow.PrepareSoon();
+            MemoryReadBack.NoteUse();
+        };
 
         // As a message: an event name is cut at 120 characters, which took this line's total (and always its earlyGrab)
         // once the window came ready.
@@ -305,6 +310,7 @@ public sealed class SnipWindowFactory : ISnipWindowFactory, IDisposable
                 WarmUpOverlay();
                 // Then the first capture's own window, unseen, so that it too skips the build.
                 _preparedWindow.PrepareSoon();
+                MemoryReadBack.NoteUse();
                 // At sign-in the warm-up waited on the hard disk for files no start-up read had read: a start adds what it
                 // loaded to the start-up list, unless a real overlay opened meanwhile and loaded its own. A start with the
                 // window too, whose list the next sign-in reads: it wrote the list without them, and every sign-in after
@@ -318,6 +324,7 @@ public sealed class SnipWindowFactory : ISnipWindowFactory, IDisposable
                 }, WarmUpRecordDelay, DispatcherPriority.Background);
             }
 
+            RecordingReadAhead.ScheduleAfterStart();
             if (mainViewModel is MainWindowViewModel vm)
             {
                 Dispatcher.UIThread.Post(() => WarmUpPin(vm), DispatcherPriority.Background);

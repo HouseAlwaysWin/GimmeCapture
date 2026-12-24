@@ -1785,7 +1785,10 @@ These were covered by unit tests only; check them in the real app before a relea
   hold one `OcrScan.Detected` per capture, not one more for each Esc.
 - **A capture after a long idle**: leave the app alone for an hour or more while the computer is in use, then press a
   capture hotkey. `SnipOpen.Timings` should be close to the usual ~0.1 s, with no multi-second `UiStall`, and no more
-  `MemoryTrim.WorkingSet*` lines. Only one such press has been measured, before the change.
+  `MemoryTrim.WorkingSet*` lines. Only one such press has been measured, before the change. On 2026-12-19 and -20 it was
+  still 1.6 and 3.4 s, 17 and 7 hours after the capture before: Windows had taken the memory by itself, and the page file is
+  on the hard disk there. `MemoryReadBack` now reads it back in one request while the app is idle; a `MemoryReadBack:` line
+  says how much came off the disk, and the capture after it should be back near 0.1 s.
 - **Compress tab**: open it with the long queue: no `UiStall`, and scrolling the queue shows each file's own preset and
   category. Pick a category for a file, exit from the tray, start again: the category is still there.
 - **Copying a screenshot** (history on, as by default): select a large part of the screen on a frozen screenshot and
