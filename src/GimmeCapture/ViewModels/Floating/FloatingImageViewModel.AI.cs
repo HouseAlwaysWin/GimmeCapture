@@ -574,7 +574,7 @@ public partial class FloatingImageViewModel
         if (_aiResourceService.IsSAM2Ready(variant)) return true;
 
         // 2. Check if already downloading (Background)
-        var currentStatus = _resourceQueue.GetSnapshot("AI")?.Status;
+        var currentStatus = _resourceQueue.GetSnapshot(ModuleInstallCoordinator.Sam2Key)?.Status;
         if (currentStatus is ResourceQueueStatus.Pending or ResourceQueueStatus.Running)
         {
             ShowMessageDialog("StatusProcessing", "ComponentDownloadingProgress");
@@ -586,14 +586,27 @@ public partial class FloatingImageViewModel
         if (!confirmed) return false;
 
         // 4. Start Download (Fire and Forget from UI perspective)
-        _resourceQueue.EnqueueAsync("AI", async ct =>
-        {
-             var variant = _appSettingsService.Settings.SelectedSAM2Variant;
-             return await _aiResourceService.EnsureSAM2Async(variant, ct);
-        }).Forget("FloatingImage.EnqueueAI");
+        StartSam2Download();
 
         return false;
     }
+
+    // Both downloads go under the Modules tab's own names, so that it shows them, with progress and a way to cancel. They
+    // had names of their own, and the tab still offered to install what was already downloading.
+    internal void StartSam2Download() =>
+        _resourceQueue.EnqueueAsync(
+            ModuleInstallCoordinator.Sam2Key,
+            (ct, progress) => ModuleInstallCoordinator.ExecuteWithProgressAsync(
+                _aiResourceService,
+                token => _aiResourceService.EnsureSAM2Async(_appSettingsService.Settings.SelectedSAM2Variant, token),
+                ct,
+                progress)).Forget("FloatingImage.EnqueueSAM2");
+
+    internal void StartAICoreDownload() =>
+        _resourceQueue.EnqueueAsync(
+            ModuleInstallCoordinator.AICoreKey,
+            (ct, progress) => ModuleInstallCoordinator.ExecuteWithProgressAsync(
+                _aiResourceService, _aiResourceService.EnsureAICoreAsync, ct, progress)).Forget("FloatingImage.EnqueueAICore");
 
     private async Task DownloadAIResourcesAsync()
     {
@@ -610,7 +623,7 @@ public partial class FloatingImageViewModel
         if (_aiResourceService.IsAICoreReady()) return true;
 
         // 2. Check if already downloading (Background)
-        var currentStatus = _resourceQueue.GetSnapshot("AI Core")?.Status;
+        var currentStatus = _resourceQueue.GetSnapshot(ModuleInstallCoordinator.AICoreKey)?.Status;
         if (currentStatus is ResourceQueueStatus.Pending or ResourceQueueStatus.Running)
         {
             ShowMessageDialog("StatusProcessing", "ComponentDownloadingProgress");
@@ -635,10 +648,7 @@ public partial class FloatingImageViewModel
         if (!confirmed) return false;
 
         // 4. Start Download
-        _resourceQueue.EnqueueAsync("AI Core", async ct =>
-        {
-             return await _aiResourceService.EnsureAICoreAsync(ct);
-        }).Forget("FloatingImage.EnqueueAICore");
+        StartAICoreDownload();
 
         return false;
     }

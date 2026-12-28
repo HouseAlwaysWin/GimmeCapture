@@ -21,6 +21,8 @@
 
 ### 🖥️ Interface
 
+- **A model downloaded from a pinned image shows on the Modules tab.** Accepting the download that background removal or
+  smart selection offers left the tab offering to install the same model, with no progress and no way to cancel.
 - **The small icon shows the camera's shutter too.** On the taskbar, in the tray and in the title bar the lens was a ring
   around a red dot, a different picture from the large icon.
 

@@ -217,7 +217,7 @@ public class FloatingImageViewModelTests
     // backgroundRemovalModel: a file that stands for the installed U2Net model.
     private static FloatingImageViewModel CreatePin(
         Bitmap picture, IClipboardService? clipboard = null, IBackgroundRemovalService? backgroundRemoval = null,
-        string? backgroundRemovalModel = null)
+        string? backgroundRemovalModel = null, IResourceQueueService? resourceQueue = null)
     {
         var mockSettings = new Mock<IAppSettingsService>();
         mockSettings.Setup(s => s.Settings).Returns(new AppSettings());
@@ -231,7 +231,29 @@ public class FloatingImageViewModelTests
         return new FloatingImageViewModel(
             picture, picture.PixelSize.Width, picture.PixelSize.Height, Avalonia.Media.Colors.Red, 2.0, false, false,
             clipboard ?? new MockClipboardService(), mockAi.Object, new SAM2RuntimeService(mockAiPath.Object), mockSettings.Object,
-            backgroundRemoval ?? Mock.Of<IBackgroundRemovalService>(), new ResourceQueueService());
+            backgroundRemoval ?? Mock.Of<IBackgroundRemovalService>(), resourceQueue ?? new ResourceQueueService());
+    }
+
+    // The pin queued its downloads under names of its own, so the Modules tab went on offering to install them.
+    [Fact]
+    public void ADownloadStartedFromAPin_IsTheOneTheModulesTabShows()
+    {
+        var queued = new List<string>();
+        var queue = new Mock<IResourceQueueService>();
+        queue.Setup(q => q.EnqueueAsync(
+                It.IsAny<string>(), It.IsAny<Func<CancellationToken, IProgress<double>, Task<bool>>>(), It.IsAny<Action<double>?>()))
+            .Returns((string key, Func<CancellationToken, IProgress<double>, Task<bool>> _, Action<double>? _) =>
+            {
+                queued.Add(key);
+                return Task.FromResult(new ResourceQueueResult(key, ResourceQueueStatus.Completed));
+            });
+        using var pin = CreatePin(AvaloniaRenderer.Create(8, 6, static (_, _) => 0xFFFFFFFFu), resourceQueue: queue.Object);
+
+        pin.StartAICoreDownload();
+        pin.StartSam2Download();
+
+        // The names MainWindowViewModel.Modules observes.
+        Assert.Equal(["AICore", "SAM2"], queued);
     }
 
     [Fact]

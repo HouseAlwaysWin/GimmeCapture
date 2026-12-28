@@ -15,6 +15,11 @@ namespace GimmeCapture.Services.Core.AI;
 
 public sealed class ModuleInstallCoordinator
 {
+    // The modules' names in the resource queue. A download shows on the Modules tab, and is not started twice, only when
+    // whatever starts it uses these.
+    public const string AICoreKey = "AICore";
+    public const string Sam2Key = "SAM2";
+
     private readonly AIModelCatalog _modelCatalog;
     private readonly Lazy<AIResourceService> _aiResourceService;
     private readonly Lazy<AIResourceOrchestrator> _orchestrator;
@@ -86,21 +91,23 @@ public sealed class ModuleInstallCoordinator
     {
         var task = type switch
         {
-            "AICore" => _resourceQueue.EnqueueAsync(
-                "AICore",
-                (ct, progress) => ExecuteWithProgressAsync(token => Orchestrator.EnsureAICoreAsync(token), ct, progress)),
-            "SAM2" => _resourceQueue.EnqueueAsync(
-                "SAM2",
+            AICoreKey => _resourceQueue.EnqueueAsync(
+                AICoreKey,
+                (ct, progress) => ExecuteWithProgressAsync(AIResources, token => Orchestrator.EnsureAICoreAsync(token), ct, progress)),
+            Sam2Key => _resourceQueue.EnqueueAsync(
+                Sam2Key,
                 (ct, progress) => ExecuteWithProgressAsync(
+                    AIResources,
                     token => Orchestrator.EnsureSAM2Async(_settingsService.Settings.SelectedSAM2Variant, token),
                     ct,
                     progress)),
             "OCR" => _resourceQueue.EnqueueAsync(
                 "OCR",
-                (ct, progress) => ExecuteWithProgressAsync(token => Orchestrator.EnsureAllOcrAsync(token), ct, progress)),
+                (ct, progress) => ExecuteWithProgressAsync(AIResources, token => Orchestrator.EnsureAllOcrAsync(token), ct, progress)),
             "LlamaModels" => _resourceQueue.EnqueueAsync(
                 "LlamaModels",
                 (ct, progress) => ExecuteWithProgressAsync(
+                    AIResources,
                     token => Orchestrator.EnsureLlamaModelAsync(llamaModelId ?? string.Empty, token),
                     ct,
                     progress)),
@@ -115,12 +122,14 @@ public sealed class ModuleInstallCoordinator
         _resourceQueue.Cancel(type);
     }
 
-    private async Task<bool> ExecuteWithProgressAsync(
+    /// <summary>Runs one queued download, passing the downloader's progress on to its queue entry.</summary>
+    internal static async Task<bool> ExecuteWithProgressAsync(
+        AIResourceService resources,
         Func<CancellationToken, Task<bool>> operation,
         CancellationToken cancellationToken,
         IProgress<double> progress)
     {
-        using var subscription = AIResources
+        using var subscription = resources
             .WhenAnyValue(x => x.DownloadProgress)
             .Subscribe(progress.Report);
         return await operation(cancellationToken).ConfigureAwait(false);
@@ -134,8 +143,8 @@ public sealed class ModuleInstallCoordinator
     {
         return type switch
         {
-            "AICore" => Orchestrator.RemoveAICoreResources(),
-            "SAM2" => Orchestrator.RemoveSAM2Resources(_settingsService.Settings.SelectedSAM2Variant),
+            AICoreKey => Orchestrator.RemoveAICoreResources(),
+            Sam2Key => Orchestrator.RemoveSAM2Resources(_settingsService.Settings.SelectedSAM2Variant),
             "OCR" => Orchestrator.RemoveOCRResources(),
             "LlamaModels" => string.IsNullOrWhiteSpace(llamaModelId) || Orchestrator.RemoveLlamaModelPreset(llamaModelId),
             _ => true
