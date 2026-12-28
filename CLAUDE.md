@@ -89,8 +89,9 @@ tests/
   GimmeCapture.Benchmarks/     # BenchmarkDotNet
 licenses/                      # the licence texts every release carries (written by scripts/collect-licenses.py)
 docs/                          # architecture roadmap, refactor plan, release catalog
+packaging/msix/                # the Microsoft Store package: manifest, logos, the identity Partner Center gives
 scripts/                       # verify.ps1, check-localization.ps1, ensure-ffmpeg-libs.ps1,
-                               # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1,
+                               # ensure-ffmpeg-libs-linux.sh, test-compress.ps1, build-installer.ps1, build-msix.ps1,
                                # draw-app-icon.py (writes the app's icon files), collect-licenses.py (writes licenses/),
                                # make-cjk-fonts.py (the CJK fonts, from Google's variable ones)
 .github/workflows/             # ci.yml, linux.yml, release.yml, codeql.yml, ffmpeg.yml (builds the bundled FFmpeg)
@@ -333,6 +334,10 @@ Three locales are kept in **strict key parity**:
 - Keep `<Version>` in the csproj, `CHANGELOG.md`, and `docs/catalog/releases.md`
   consistent when cutting a release.
 - Do **not** run the release flow from feature branches.
+- The Microsoft Store edition is the same build in an MSIX package, not a branch: `scripts/build-msix.ps1` packs a publish
+  with `packaging/msix`, and `release.yml` keeps the package with its run as the `microsoft-store` artifact, for a person to
+  submit. What differs at run time asks `StorePackage.IsCurrent`. Its version's first part is one higher, as the Store
+  takes no version starting with 0. `docs/store/ms-store-listing.md` has the listing and the steps.
 
 ## Working Agreements for AI Assistants
 

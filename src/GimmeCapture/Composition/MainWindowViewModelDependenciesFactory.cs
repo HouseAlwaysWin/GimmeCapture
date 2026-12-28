@@ -93,8 +93,14 @@ public static class MainWindowViewModelDependenciesFactory
 
     internal static IStartupRegistrationService CreateStartupRegistrationService()
     {
-        // Windows writes an HKCU Run key; other platforms get a no-op until XDG autostart lands.
+        // Windows writes an HKCU Run key, or switches the package's startup task in the Store edition; Linux writes an XDG
+        // autostart entry.
 #if WINDOWS
+        if (StorePackage.IsCurrent && OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
+        {
+            return new Services.Platforms.Windows.StoreStartupRegistrationService();
+        }
+
         return OperatingSystem.IsWindows()
             ? new WindowsStartupRegistrationService()
             : new LinuxStartupRegistrationService();

@@ -17,7 +17,7 @@ public static class DiagnosticInfoService
     {
         var builder = new StringBuilder();
         builder.AppendLine("GimmeCapture diagnostics");
-        builder.AppendLine($"Version: {version}");
+        builder.AppendLine($"Version: {version}{(StorePackage.IsCurrent ? " (Microsoft Store)" : string.Empty)}");
         builder.AppendLine($"OS: {RuntimeInformation.OSDescription}");
         builder.AppendLine($"Architecture: {RuntimeInformation.ProcessArchitecture}");
         builder.AppendLine($"Runtime: {RuntimeInformation.FrameworkDescription}");

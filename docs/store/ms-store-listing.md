@@ -7,23 +7,28 @@
 
 ## 0. 帳戶與前置（一次性）
 
-1. 到 <https://partner.microsoft.com/dashboard/registration> 註冊**個人開發者帳戶**
-   （一次性 US$19，無年費）。發行者顯示名稱建議用 `HouseAlwaysWin`。
+1. 到 <https://storedeveloper.microsoft.com> 註冊**個人開發者帳戶**：從這裡進入免費，需要政府核發的證件和自拍驗證
+   （從舊入口進入仍可能收一次性 US$19）。發行者顯示名稱建議用 `HouseAlwaysWin`。
 2. 在 Partner Center「Apps and games」→ **Reserve a product name**：`GimmeCapture`。
+   保留後到「Product identity」，把 `Package/Identity/Name`、`Package/Identity/Publisher`、
+   `Package/Properties/PublisherDisplayName` 三個值填進 `packaging/msix/store-identity.json`（不是機密，可入 repo）。
 3. 隱私政策 URL（商店必填，app 有網路功能）：
    `https://github.com/HouseAlwaysWin/GimmeCapture/blob/main/PRIVACY.md`
 
-## 1. 提交路線（二選一）
+## 1. 提交路線：MSIX
 
-| | A. MSIX 打包（**建議**） | B. Win32 安裝檔 URL |
+GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX，由微軟代簽，安裝時沒有 SmartScreen 警告。
+程式啟動時判斷自己是不是從套件安裝的（`StorePackage.IsCurrent`），差異只有：
+
+| | GitHub 版 | Store 版 |
 |---|---|---|
-| 簽章 | **微軟代簽**，安裝無 SmartScreen 警告 | 不代簽，exe 維持未簽章 |
-| 更新 | 商店自動更新 | 沿用 app 內建更新器 |
-| 工程 | 需 MSIX 打包（見 §6 待辦） | 零改動，填現有安裝檔 URL |
-| 安裝檔欄位 | 上傳 .msixupload | URL + 靜默參數 `/VERYSILENT /NORESTART`（Inno；`PrivilegesRequired=lowest`，符合「無需提權」要求） |
+| 更新 | 內建更新 | Store 更新，內建更新不顯示也不連線 |
+| 開機啟動 | Run 登錄值 | 套件的 StartupTask |
+| 以系統管理員身分執行 | 有 | 不提供（需要另外審核的權限） |
+| 設定、模型、暫存檔 | `%LOCALAPPDATA%\GimmeCapture` | 套件自己的資料夾，更新後保留，解除安裝時一併移除 |
 
-路線 B 可先上架搶時程，之後換成 MSIX 更新即可。安裝檔 URL 必須指向**固定版本**資產，例：
-`https://github.com/HouseAlwaysWin/GimmeCapture/releases/download/v0.77.0/GimmeCapture_Setup_0.77.0.exe`
+直接提交現有安裝檔（EXE 網址）**行不通**：Store 政策 10.2.9 要求安裝檔和裡面每個 PE 檔都要有受信任憑證的簽章，
+微軟不代簽，而我們沒有簽章。
 
 ## 2. 商店屬性
 
@@ -98,9 +103,8 @@
 
 ## 6. 資產清單（需在 Windows 上產出）
 
-- **Store logo 1:1** PNG（提交 2160×2160 或 1080×1080；可由 `scripts/draw-app-icon.py` 的
-  來源圖輸出大尺寸版）。
-- **螢幕截圖**：至少 1 張、建議 6 張，PNG 1920×1080。建議畫面（三語各一套最佳，至少英文）：
+- **1:1 App tile icon** 300×300 PNG：`docs/store/assets/app-tile-300.png`（`scripts/draw-app-icon.py` 產生）。
+- **螢幕截圖**：至少 1 張、建議 4 張以上，PNG，1366×768 以上。建議畫面（三語各一套最佳，至少英文）：
   1. Snip 框選中（工具列展開、放大鏡可見）
   2. 錄影中（工具列 + 音量表 + 按鍵顯示 + 網攝 PiP）
   3. 翻譯覆蓋（原文→譯文疊層）
@@ -115,17 +119,30 @@
 無站內購買、不提供無限制網路瀏覽 → 預期分級 3+/E。
 （註：app 會存取網際網路下載更新與模型——問卷「app 是否能存取網際網路」答**是**。）
 
-## 8. MSIX 路線的後續工程（backlog，走路線 B 可暫跳過）
+## 8. 產生套件
 
-1. `dotnet publish` 產出 + MSIX 打包（Windows Application Packaging 或 `MakeAppx`），
-   identity 用 Partner Center 保留名稱核發的 `Package/Identity`。
-2. **Store build 停用內建自動更新**（新 build flag；商店政策禁止繞過商店更新）。
-3. 開機自啟由 Run key 改為 MSIX `StartupTask`。
-4. 驗證 per-user 資料路徑在 MSIX 虛擬化下仍正確（`%LOCALAPPDATA%\GimmeCapture`）。
+- **發版時自動產生**：`release.yml` 會多做一個 `GimmeCapture_Store_<版本>.msix`，放在該次執行的 `microsoft-store`
+  成品（保留 90 天），不會放到 GitHub Release，因為未簽章、使用者無法安裝。
+- **本機產生**：先 `dotnet publish`，再 `scripts/build-msix.ps1 -SourceDir <發佈資料夾>`，輸出在 `artifacts/msix`。
+- 檔名帶 `_TestIdentity` 表示 `store-identity.json` 還沒填，**不能上傳**。
+- **版本號**：Store 不接受 0 開頭，所以第一碼加 1（0.78.0 → 1.78.0.0，1.0.0 → 2.0.0.0）。程式裡顯示的仍是原本版本。
+
+提交前在 Windows 上實測（套件要先裝得起來：開發人員模式，或自簽後信任該憑證）：
+
+1. 安裝、更新到較新版本（設定和模型要還在）、解除安裝。
+2. 熱鍵、截圖、錄影（含系統音、麥克風、網路攝影機）、模型下載、翻譯。
+3. 開機啟動：在程式裡打開後重新登入，應只出現在系統匣；在工作管理員停用後，設定頁要顯示提醒。
+4. 釘選圖片「複製為檔案」後貼到其他程式；從擷取歷史拖曳到檔案總管。
+5. 切換「軟體繪圖」後的重新啟動。
+6. Windows App Certification Kit。
 
 ## 9. 提交流程速查
 
 Partner Center → Apps and games → GimmeCapture → Start submission：
 Pricing（Free/全市場）→ Properties（類別/系統需求/隱私 URL）→ Age ratings（§7）→
-Packages（路線 A 上傳 .msixupload；路線 B 填安裝檔 URL + `/VERYSILENT /NORESTART`）→
-Store listings（§3–5 三語 + §6 資產）→ Submit。首次審核通常 1–3 個工作天。
+Packages（上傳 `.msix`）→
+Store listings（§3–5 三語 + §6 資產）→ Submit。
+
+`runFullTrust` 的用途說明（提交時會問）：
+> GimmeCapture is a desktop (Win32/.NET) screen-capture tool. It needs full trust to register global hotkeys, capture
+> the screen and system audio, show always-on-top overlays over other windows, and save files where the user chooses.

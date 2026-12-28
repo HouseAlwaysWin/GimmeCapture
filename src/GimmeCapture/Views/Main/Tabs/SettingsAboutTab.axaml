@@ -20,7 +20,9 @@
                        Padding="6,0"
                        HorizontalAlignment="Center"/>
 
-            <Border Background="#1A1A1A"
+            <!-- Not in the Store edition, which the Store updates. -->
+            <Border IsVisible="{Binding UpdatesItself}"
+                    Background="#1A1A1A"
                     BorderBrush="#333333"
                     BorderThickness="1"
                     CornerRadius="4"
@@ -113,6 +115,7 @@
                         Command="{Binding OpenProjectCommand}"/>
                 <Button Content="{Binding [CheckForUpdates], Source={x:Static services:LocalizationService.Instance}}"
                         Theme="{StaticResource GothicMetalButton}"
+                        IsVisible="{Binding UpdatesItself}"
                         Command="{Binding CheckUpdateCommand}"/>
                 <Button Content="{Binding [CopyDiagnostics], Source={x:Static services:LocalizationService.Instance}}"
                         Theme="{StaticResource GothicMetalButton}"

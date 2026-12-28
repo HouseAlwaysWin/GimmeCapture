@@ -186,6 +186,11 @@ public partial class MainWindowViewModel
 
     private async Task CheckForUpdates(bool silent)
     {
+        if (!UpdatesItself)
+        {
+            return;
+        }
+
         if (!silent) SetStatus("CheckingUpdate");
         // The request on the thread pool too: its first one sets up the network and TLS on the calling thread.
         UpdateService service = await GetUpdateServiceAsync();

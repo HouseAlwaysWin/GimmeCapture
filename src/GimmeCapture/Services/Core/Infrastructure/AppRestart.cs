@@ -12,7 +12,7 @@ internal static class AppRestart
     /// </summary>
     internal static bool TryStartCopy()
     {
-        string? exePath = Environment.ProcessPath;
+        string? exePath = StorePackage.ShellTarget ?? Environment.ProcessPath;
         if (string.IsNullOrEmpty(exePath))
         {
             return false;

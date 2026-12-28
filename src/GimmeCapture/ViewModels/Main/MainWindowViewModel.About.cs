@@ -80,6 +80,12 @@ public partial class MainWindowViewModel
         CancelUpdateDownloadCommand = ReactiveCommand.Create(() => UpdateService.CancelDownload());
     }
 
+    /// <summary>Whether this is the Store edition; tests set their own.</summary>
+    internal Func<bool> IsStoreEditionProvider { get; set; } = static () => StorePackage.IsCurrent;
+
+    /// <summary>The app finds and installs its own updates: not in the Store edition, which the Store updates.</summary>
+    public bool UpdatesItself => !IsStoreEditionProvider();
+
     /// <summary>
     /// The About tab's download state, from the update service once something has made it: nothing can change that
     /// state before then. Subscribed with the service rather than as the view model is built, which made the service
@@ -112,7 +118,7 @@ public partial class MainWindowViewModel
 
     public async Task LoadAvailableReleasesAsync(bool forceRefresh = false)
     {
-        if (_hasLoadedReleases && !forceRefresh)
+        if (!UpdatesItself || (_hasLoadedReleases && !forceRefresh))
         {
             return;
         }

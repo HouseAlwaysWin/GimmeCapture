@@ -944,7 +944,7 @@ public partial class MainWindowViewModel
             // the crypto library and the rest, 5-6 MB of files) within a second of every start, so they were in the
             // start-up list the launcher reads at sign-in, and its request and handshake ran while the sign-in kept
             // every processor busy.
-            if (AutoCheckUpdates)
+            if (AutoCheckUpdates && UpdatesItself)
             {
                 Avalonia.Threading.DispatcherTimer.RunOnce(
                     () => CheckForUpdatesQuietly().Forget("Update.AutoCheck"),

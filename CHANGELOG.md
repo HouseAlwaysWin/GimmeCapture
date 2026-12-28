@@ -11,6 +11,12 @@
 
 ## Unreleased
 
+### 🏪 Microsoft Store
+
+- **The app can be packed for the Microsoft Store,** from the same build as the GitHub release. The Store updates that
+  edition, so the app's own update check is not in it; it starts with Windows through a startup task, does not offer to run
+  as administrator, and keeps its settings and models in one place across updates. Nothing changes in the GitHub edition.
+
 ### 🖥️ Interface
 
 - **The small icon shows the camera's shutter too.** On the taskbar, in the tray and in the title bar the lens was a ring

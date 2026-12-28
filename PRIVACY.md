@@ -16,13 +16,15 @@ GimmeCapture is a desktop screen-capture tool that runs entirely on your compute
   1. **Update check / download** — the app contacts `api.github.com` / `github.com` to check for
      and download new releases of GimmeCapture. Only standard HTTP request metadata (such as your
      IP address) is visible to GitHub, governed by
-     [GitHub's privacy statement](https://docs.github.com/privacy).
+     [GitHub's privacy statement](https://docs.github.com/privacy). The Microsoft Store edition does not do
+     this: the Store updates it.
   2. **AI model downloads (on demand)** — if you choose to install an AI module, model files are
-     downloaded from `huggingface.co` or `www.modelscope.cn` (and `raw.githubusercontent.com`),
+     downloaded from `huggingface.co`, `www.modelscope.cn`, `github.com` or `raw.githubusercontent.com`,
      governed by those services' privacy policies. Nothing of yours is uploaded.
   3. Nothing else. The app makes no other network connections.
-- **Local log file.** A diagnostic log is written to `%LOCALAPPDATA%\GimmeCapture` (or the
-  equivalent on Linux) to help you troubleshoot. It never leaves your device.
+- **Local log file.** A diagnostic log is written to `%LOCALAPPDATA%\GimmeCapture` (the app's package
+  folder in the Microsoft Store edition, or the equivalent on Linux) to help you troubleshoot. It never
+  leaves your device.
 - **Settings** are stored locally in the same folder.
 
 Questions: open an issue at <https://github.com/HouseAlwaysWin/GimmeCapture/issues>.
@@ -39,8 +41,9 @@ GimmeCapture 是一套完全在你電腦上運作的桌面截圖/錄影工具。
 - **網路連線僅限三種選用功能：**
   1. **檢查／下載更新** — 連線 `api.github.com` / `github.com` 檢查並下載新版本；GitHub 僅能
      看到標準的連線中繼資料（如 IP 位址），適用 [GitHub 隱私權聲明](https://docs.github.com/privacy)。
-  2. **AI 模型下載（依需求）** — 你主動安裝 AI 模組時，模型檔自 `huggingface.co` 或
-     `www.modelscope.cn`（及 `raw.githubusercontent.com`）下載，適用各該服務的隱私政策；
+     Microsoft Store 版沒有這項連線，由 Store 更新。
+  2. **AI 模型下載（依需求）** — 你主動安裝 AI 模組時，模型檔自 `huggingface.co`、
+     `www.modelscope.cn`、`github.com` 或 `raw.githubusercontent.com` 下載，適用各該服務的隱私政策；
      不會上傳你的任何內容。
   3. 除此之外沒有任何其他網路連線。
 - **本機日誌。** 診斷日誌寫在 `%LOCALAPPDATA%\GimmeCapture`（Linux 為對應目錄），僅供你
@@ -63,9 +66,10 @@ GimmeCapture は、すべてお使いのコンピューター上で動作する�
   1. **更新の確認／ダウンロード** — `api.github.com` / `github.com` に接続して新しいバージョンを
      確認・取得します。GitHub に渡るのは IP アドレス等の標準的な接続メタデータのみで、
      [GitHub のプライバシーステートメント](https://docs.github.com/privacy)が適用されます。
+     Microsoft Store 版はこの接続を行わず、ストアが更新します。
   2. **AI モデルのダウンロード（オンデマンド）** — AI モジュールのインストールを選択した場合、
-     モデルファイルを `huggingface.co` または `www.modelscope.cn`（および
-     `raw.githubusercontent.com`）から取得します。お客様のコンテンツが送信されることはありません。
+     モデルファイルを `huggingface.co`、`www.modelscope.cn`、`github.com` または
+     `raw.githubusercontent.com` から取得します。お客様のコンテンツが送信されることはありません。
   3. それ以外のネットワーク接続は一切行いません。
 - **ローカルログ。** 診断ログは `%LOCALAPPDATA%\GimmeCapture`（Linux では相当のディレクトリ）に
   書き込まれ、端末の外に出ることはありません。

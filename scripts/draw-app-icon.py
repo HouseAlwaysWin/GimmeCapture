@@ -1,4 +1,5 @@
-"""Draws the app's icon and writes it to src/GimmeCapture/Assets: app.ico, app_icon_256.png and app_icon_64.png.
+"""Draws the app's icon and writes it to src/GimmeCapture/Assets: app.ico, app_icon_256.png and app_icon_64.png, and for
+the Microsoft Store to packaging/msix/Assets (the package's logos) and docs/store/assets (the listing's).
 
 The corners of a capture selection around a lens with its shutter blades, in the theme's colours
 (Styles/GimmeTheme.axaml). Original artwork, drawn by this file alone. Below 48 pixels the lens is larger and its blades are
@@ -13,7 +14,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-ASSETS = Path(__file__).resolve().parent.parent / "src" / "GimmeCapture" / "Assets"
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "src" / "GimmeCapture" / "Assets"
+PACKAGE, LISTING = ROOT / "packaging" / "msix" / "Assets", ROOT / "docs" / "store" / "assets"
 
 RED, DEEP, BLACK, SILVER = (230, 0, 18), (144, 0, 0), (18, 18, 18), (224, 224, 224)
 C = 512  # the centre, on a 1024 canvas
@@ -74,6 +77,22 @@ def main():
     icons[-1].save(ASSETS / "app.ico", sizes=[i.size for i in icons], append_images=icons[:-1])
     at(256, full).save(ASSETS / "app_icon_256.png", optimize=True)
     at(64, simple).save(ASSETS / "app_icon_64.png", optimize=True)
+
+    PACKAGE.mkdir(parents=True, exist_ok=True)
+    LISTING.mkdir(parents=True, exist_ok=True)
+    art = lambda size: at(size, simple if size < 48 else full)
+    for scale in (100, 200, 400):
+        art(50 * scale // 100).save(PACKAGE / f"StoreLogo.scale-{scale}.png", optimize=True)
+        art(44 * scale // 100).save(PACKAGE / f"Square44x44Logo.scale-{scale}.png", optimize=True)
+        # A Start tile, the icon at two thirds of it.
+        tile = Image.new('RGBA', (150 * scale // 100,) * 2)
+        tile.alpha_composite(art(100 * scale // 100), (25 * scale // 100,) * 2)
+        tile.save(PACKAGE / f"Square150x150Logo.scale-{scale}.png", optimize=True)
+    # The taskbar and Start list; "unplated" is the one Windows draws without a coloured square behind it.
+    for size in (16, 20, 24, 32, 48, 64, 256):
+        for form in ("", "_altform-unplated", "_altform-lightunplated"):
+            art(size).save(PACKAGE / f"Square44x44Logo.targetsize-{size}{form}.png", optimize=True)
+    at(300, full).save(LISTING / "app-tile-300.png", optimize=True)
 
 
 if __name__ == "__main__":

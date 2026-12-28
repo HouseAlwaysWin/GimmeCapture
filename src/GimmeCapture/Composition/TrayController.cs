@@ -95,7 +95,10 @@ public sealed class TrayController
                 _bootstrapper.AutoCheckUpdates = !_bootstrapper.AutoCheckUpdates;
                 _autoUpdateItem.Header = FormatToggleLabel(loc["AutoCheckUpdates"] ?? "Auto Check Updates", _bootstrapper.AutoCheckUpdates);
             };
-            menu.Items.Add(_autoUpdateItem);
+            if (!StorePackage.IsCurrent)
+            {
+                menu.Items.Add(_autoUpdateItem);
+            }
 
             // Separator
             menu.Items.Add(new NativeMenuItemSeparator());

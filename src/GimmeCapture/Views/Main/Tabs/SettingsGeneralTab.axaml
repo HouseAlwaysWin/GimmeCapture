@@ -33,7 +33,7 @@
                     <TextBlock Text="{Binding [RunAsAdministratorHint], Source={x:Static services:LocalizationService.Instance}}"
                                Classes="hint" Margin="24,0,0,0"/>
                 </StackPanel>
-                <CheckBox IsChecked="{Binding AutoCheckUpdates}" Content="{Binding [AutoCheckUpdates], Source={x:Static services:LocalizationService.Instance}}"/>
+                <CheckBox IsVisible="{Binding UpdatesItself}" IsChecked="{Binding AutoCheckUpdates}" Content="{Binding [AutoCheckUpdates], Source={x:Static services:LocalizationService.Instance}}"/>
                 <!-- Draws on the CPU instead of the GPU (StartupRenderer): less memory, more CPU. Only the Windows build
                      picks its renderer from it, as it starts. -->
                 <StackPanel Spacing="2" IsVisible="{Binding CanUseSoftwareRendering}">

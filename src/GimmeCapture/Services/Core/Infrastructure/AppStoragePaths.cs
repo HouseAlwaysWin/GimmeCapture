@@ -12,6 +12,7 @@ internal static class AppStoragePaths
 
     private static string RootDirectory =>
         _rootDirectoryOverride
+        ?? StorePackage.DataDirectory
         ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GimmeCapture");
 
     public static string GetRootDirectory()
@@ -121,6 +122,11 @@ internal static class AppStoragePaths
     /// Also scopes the single-instance mutex so two different installs can still run side by side.</summary>
     internal static string GetInstallInstanceKey(string appDirectory)
     {
+        if (StorePackage.IsCurrent)
+        {
+            return StorePackage.InstanceKey;
+        }
+
         string normalized = Path.GetFullPath(appDirectory)
             .TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
             .ToUpperInvariant();

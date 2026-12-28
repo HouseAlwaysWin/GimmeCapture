@@ -12,8 +12,8 @@ namespace GimmeCapture.Services.Core.Infrastructure;
 public enum AdministratorRights
 {
     /// <summary>
-    /// Not Windows, or an account UAC cannot elevate as itself: a standard user would have to sign in as another account,
-    /// whose settings and history are not this user's.
+    /// Not Windows, the Store edition (<see cref="StorePackage"/>), or an account UAC cannot elevate as itself: a
+    /// standard user would have to sign in as another account, whose settings and history are not this user's.
     /// </summary>
     Unavailable,
 
@@ -51,7 +51,7 @@ internal static class ElevatedLaunch
 
     private static AdministratorRights ReadCurrent()
     {
-        if (!OperatingSystem.IsWindows())
+        if (!OperatingSystem.IsWindows() || StorePackage.IsCurrent)
         {
             return AdministratorRights.Unavailable;
         }
