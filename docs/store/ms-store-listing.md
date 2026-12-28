@@ -8,10 +8,10 @@
 ## 0. 帳戶與前置（一次性）
 
 1. 到 <https://storedeveloper.microsoft.com> 註冊**個人開發者帳戶**：從這裡進入免費，需要政府核發的證件和自拍驗證
-   （從舊入口進入仍可能收一次性 US$19）。發行者顯示名稱建議用 `HouseAlwaysWin`。
+   （從舊入口進入仍可能收一次性 US$19）。目前的發行者顯示名稱是 `MartinWang`。
 2. 在 Partner Center「Apps and games」→ **Reserve a product name**：`GimmeCapture`。
    保留後到「Product identity」，把 `Package/Identity/Name`、`Package/Identity/Publisher`、
-   `Package/Properties/PublisherDisplayName` 三個值填進 `packaging/msix/store-identity.json`（不是機密，可入 repo）。
+   `Package/Properties/PublisherDisplayName` 三個值填進 `packaging/msix/store-identity.json`（不是機密；已於 2026-12-28 填好）。
 3. 隱私政策 URL（商店必填，app 有網路功能）：
    `https://github.com/HouseAlwaysWin/GimmeCapture/blob/main/PRIVACY.md`
 
