@@ -413,6 +413,15 @@ public class AppSettingsService : IAppSettingsService
             return new ConfigSource(RuntimeVersionedAppDataConfigPath, UsesVersionedAppData: true, SaveDirectoryOverride: null);
         }
 
+        // The GitHub edition's updater copies the config to the version it installs (UpdateService). The Store runs nothing
+        // of ours when it updates, so the new version's first start takes up the last one's.
+        if (StorePackage.IsCurrent
+            && AppStoragePaths.FindLatestVersionedConfigPath(
+                AppStoragePaths.GetInstallInstanceDirectory(RuntimeExecutableDirectory)) is { } earlierVersion)
+        {
+            return new ConfigSource(earlierVersion, UsesVersionedAppData: false, RuntimeVersionedAppDataPath);
+        }
+
         if (File.Exists(RuntimeLocalConfigPath))
         {
             return new ConfigSource(RuntimeLocalConfigPath, UsesVersionedAppData: false, RuntimeVersionedAppDataPath);

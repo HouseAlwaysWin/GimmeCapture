@@ -16,6 +16,8 @@
 - **The app can be packed for the Microsoft Store,** from the same build as the GitHub release. The Store updates that
   edition, so the app's own update check is not in it; it starts with Windows through a startup task, does not offer to run
   as administrator, and keeps its settings and models in one place across updates. Nothing changes in the GitHub edition.
+- **An update from the Store keeps the settings.** They are saved per version, and only the GitHub edition's updater copied
+  them to the new one, so a Store update would have started with the defaults.
 
 ### 🖥️ Interface
 

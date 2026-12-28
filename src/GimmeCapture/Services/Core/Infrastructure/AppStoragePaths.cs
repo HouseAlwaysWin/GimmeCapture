@@ -50,6 +50,19 @@ internal static class AppStoragePaths
         return Path.Combine(GetVersionedDataDirectory(appDirectory, appVersion), "config.json");
     }
 
+    /// <summary>The config written last among the versions of one install, or null when none has one yet.</summary>
+    internal static string? FindLatestVersionedConfigPath(string instanceDirectory)
+    {
+        var versions = new DirectoryInfo(Path.Combine(instanceDirectory, "versions"));
+        return !versions.Exists
+            ? null
+            : versions.EnumerateDirectories()
+                .Select(version => new FileInfo(Path.Combine(version.FullName, "config.json")))
+                .Where(config => config.Exists)
+                .MaxBy(config => config.LastWriteTimeUtc)
+                ?.FullName;
+    }
+
     public static string GetPendingUpdateStatePath(string appDirectory)
     {
         return Path.Combine(RootDirectory, "instances", GetInstallInstanceKey(appDirectory), "pending-update.json");

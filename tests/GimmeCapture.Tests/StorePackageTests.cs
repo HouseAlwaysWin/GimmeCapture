@@ -35,6 +35,40 @@ public sealed class StorePackageTests
     public void TheStoreEditionsKey_IsNamedLikeAnyInstalls() =>
         Assert.True(AppStoragePaths.IsInstallInstanceKey(StorePackage.InstanceKey));
 
+    // The Store updates the app without the updater that copies the settings: the first start of 1.78.0 had none.
+    [Fact]
+    public void AVersionsFirstStart_FindsTheSettingsOfTheVersionUsedLast()
+    {
+        string instance = Path.Combine(Path.GetTempPath(), "GimmeCapture.Tests", "StoreSettings", Guid.NewGuid().ToString("N"));
+        try
+        {
+            Assert.Null(AppStoragePaths.FindLatestVersionedConfigPath(instance));
+
+            string Config(string version, int day)
+            {
+                string path = Path.Combine(instance, "versions", version, "config.json");
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, "{}");
+                File.SetLastWriteTimeUtc(path, new DateTime(2026, 12, day, 0, 0, 0, DateTimeKind.Utc));
+                return path;
+            }
+
+            Config("0.9.0", 1);
+            string last = Config("0.78.0", 20);
+            Config("0.77.0", 10);
+            Directory.CreateDirectory(Path.Combine(instance, "versions", "0.79.0")); // the new one, without settings yet
+
+            Assert.Equal(last, AppStoragePaths.FindLatestVersionedConfigPath(instance));
+        }
+        finally
+        {
+            if (Directory.Exists(instance))
+            {
+                Directory.Delete(instance, recursive: true);
+            }
+        }
+    }
+
     [Fact]
     public void TheManifest_NamesTheApplicationAndTheStartupTaskTheCodeAsksFor()
     {

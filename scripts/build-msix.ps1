@@ -39,6 +39,7 @@ $makeappx = Join-Path $tools.FullName "x64\makeappx.exe"
 $makepri = Join-Path $tools.FullName "x64\makepri.exe"
 
 New-Item -ItemType Directory -Force $OutputDir | Out-Null
+$OutputDir = (Resolve-Path $OutputDir).Path
 $work = Join-Path $OutputDir "layout"
 if (Test-Path $work) { Remove-Item $work -Recurse -Force }
 New-Item -ItemType Directory $work | Out-Null
