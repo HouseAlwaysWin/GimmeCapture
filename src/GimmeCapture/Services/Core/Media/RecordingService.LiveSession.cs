@@ -441,21 +441,20 @@ public partial class RecordingService
             return false;
         }
 
+        (x, y, width, height) = ClampToVirtualScreen(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+        return width >= 2 && height >= 2;
+    }
+
+    // Windows only. The size comes back even, as gdigrab and H.264 want it, and below 2 when nothing is on a screen.
+    private static (int X, int Y, int Width, int Height) ClampToVirtualScreen(int x, int y, int width, int height)
+    {
         int vx = GetSystemMetrics(SM_XVIRTUALSCREEN);
         int vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
-        int vRight = vx + GetSystemMetrics(SM_CXVIRTUALSCREEN);
-        int vBottom = vy + GetSystemMetrics(SM_CYVIRTUALSCREEN);
-
-        int left = Math.Max(r.Left, vx);
-        int top = Math.Max(r.Top, vy);
-        int right = Math.Min(r.Right, vRight);
-        int bottom = Math.Min(r.Bottom, vBottom);
-
-        x = left;
-        y = top;
-        width = ((right - left) / 2) * 2;   // gdigrab/H.264 want even dimensions
-        height = ((bottom - top) / 2) * 2;
-        return width >= 2 && height >= 2;
+        int left = Math.Max(x, vx);
+        int top = Math.Max(y, vy);
+        int right = Math.Min(x + width, vx + GetSystemMetrics(SM_CXVIRTUALSCREEN));
+        int bottom = Math.Min(y + height, vy + GetSystemMetrics(SM_CYVIRTUALSCREEN));
+        return (left, top, ((right - left) / 2) * 2, ((bottom - top) / 2) * 2);
     }
 
     private const int SM_XVIRTUALSCREEN = 76;
@@ -504,6 +503,11 @@ public partial class RecordingService
             // The pin of this recording is sized the same way (RecordingFrameSize.Pin), to show it pixel for pixel.
             int w = RecordingFrameSize.EvenPixels(_region.Width, _visualScaling);
             int h = RecordingFrameSize.EvenPixels(_region.Height, _visualScaling);
+            if (OperatingSystem.IsWindows())
+            {
+                // A drawn region is on the screens already; a window that could not be recorded itself may not be.
+                (x, y, w, h) = ClampToVirtualScreen(x, y, w, h);
+            }
 
             var codec = ResolveRecordingCodec();
 

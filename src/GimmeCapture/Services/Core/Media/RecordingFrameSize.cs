@@ -1,4 +1,5 @@
 using System;
+using Avalonia;
 
 namespace GimmeCapture.Services.Core.Media;
 
@@ -10,6 +11,13 @@ namespace GimmeCapture.Services.Core.Media;
 /// </summary>
 internal static class RecordingFrameSize
 {
+    /// <summary>
+    /// The part of a region, in the overlay's DIPs, that is on the screens the overlay covers; empty when none is. The
+    /// grabber fails on a region that leaves them by a single pixel, and a selection can be dragged past their edge.
+    /// </summary>
+    public static Rect OnScreens(Rect region, Size overlay) =>
+        overlay.Width > 0 && overlay.Height > 0 ? region.Intersect(new Rect(overlay)) : region;
+
     /// <summary>The pixels a region <paramref name="dips"/> long is recorded at, at <paramref name="scaling"/>: even.</summary>
     public static int EvenPixels(double dips, double scaling) => ((int)(dips * scaling) / 2) * 2;
 

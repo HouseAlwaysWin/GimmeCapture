@@ -23,6 +23,26 @@ public class RecordingFrameSizeTests
         Assert.Equal(pixels, RecordingFrameSize.EvenPixels(dips, scaling));
     }
 
+    // Recording failed with "avformat_open_input: I/O error": a selection of the whole screen had been moved by a few pixels.
+    [Theory]
+    [InlineData(0, -7, 1920, 1024, 0, 0, 1920, 1017)]
+    [InlineData(-1, -5, 1920, 1020, 0, 0, 1919, 1015)]
+    [InlineData(100, 900, 1900, 400, 100, 900, 1820, 180)]
+    [InlineData(10, 20, 300, 200, 10, 20, 300, 200)]
+    public void ARegionPastTheScreensEdge_IsRecordedUpToIt(
+        double x, double y, double width, double height, double onX, double onY, double onWidth, double onHeight)
+    {
+        Assert.Equal(new Rect(onX, onY, onWidth, onHeight), RecordingFrameSize.OnScreens(new Rect(x, y, width, height), new Size(1920, 1080)));
+    }
+
+    [Fact]
+    public void ARegionOnNoScreen_IsEmpty()
+    {
+        Rect region = RecordingFrameSize.OnScreens(new Rect(-500, 0, 400, 300), new Size(1920, 1080));
+        Assert.Equal(0, region.Width);
+        Assert.Equal(0, region.Height);
+    }
+
     [Fact]
     public void APin_DecodesARecordingAtItsPixels_AndShowsThemOneForOne()
     {

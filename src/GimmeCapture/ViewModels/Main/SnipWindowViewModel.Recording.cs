@@ -228,8 +228,9 @@ public partial class SnipWindowViewModel
 
             // The record toolbar is always visible in record mode (fixed top-center), so guard against
             // starting with nothing chosen: need picked window(s) or a non-empty drawn/monitor region.
+            Rect onScreens = RecordingFrameSize.OnScreens(SelectionRect, ViewportSize);
             bool hasTarget = _recordWindowHandles.Count > 0
-                || (SelectionRect.Width >= 2 && SelectionRect.Height >= 2);
+                || (onScreens.Width >= 2 && onScreens.Height >= 2);
             if (!hasTarget)
             {
                 _host.SetStatus("RecordSelectTargetFirst");
@@ -310,6 +311,12 @@ public partial class SnipWindowViewModel
         var region = useWindowsExcludeFromCapture
             ? SelectionRect
             : GetRecordingCaptureRegionExcludingVisibleChrome();
+
+        // A picked window is recorded whole, wherever it is.
+        if (_recordWindowHandles.Count == 0)
+        {
+            region = RecordingFrameSize.OnScreens(region, ViewportSize);
+        }
 
         // Ensure size is even for ffmpeg
         if (region.Width % 2 != 0) region = region.WithWidth(region.Width - 1);

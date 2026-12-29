@@ -19,8 +19,15 @@
 - **An update from the Store keeps the settings.** They are saved per version, and only the GitHub edition's updater copied
   them to the new one, so a Store update would have started with the defaults.
 
+### 🎥 Recording
+
+- **A selection that reaches past the edge of the screen can be recorded.** Moved off it by a few pixels, a selection of the
+  whole screen failed with "avformat_open_input: I/O error". The part on the screen is recorded now.
+
 ### 🖥️ Interface
 
+- **Questions have two buttons.** Removing a module, cancelling a download and the like asked with Yes, No and Cancel, where
+  No and Cancel did the same.
 - **A model downloaded from a pinned image shows on the Modules tab.** Accepting the download that background removal or
   smart selection offers left the tab offering to install the same model, with no progress and no way to cancel.
 - **The small icon shows the camera's shutter too.** On the taskbar, in the tray and in the title bar the lens was a ring
