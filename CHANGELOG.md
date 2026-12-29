@@ -26,6 +26,8 @@
 
 ### 🖥️ Interface
 
+- **The settings notice at once when Windows switches "run on startup" off.** The reminder appeared only when the window was
+  opened again, not on coming back to it from Task Manager.
 - **Questions have two buttons.** Removing a module, cancelling a download and the like asked with Yes, No and Cancel, where
   No and Cancel did the same.
 - **A model downloaded from a pinned image shows on the Modules tab.** Accepting the download that background removal or

@@ -114,6 +114,13 @@ public partial class MainWindow : Window
 
     private void OnPropertyChanged(object? sender, Avalonia.AvaloniaPropertyChangedEventArgs e)
     {
+        // Back from Task Manager, where the startup entry may just have been switched off or on: the reminder under the
+        // setting follows without the window being closed and opened again.
+        if (e.Property == IsActiveProperty && IsActive && DataContext is MainWindowViewModel { RunOnStartup: true } active)
+        {
+            active.ReverifyStartupRegistration();
+        }
+
         if (e.Property == Window.IsVisibleProperty && IsVisible)
         {
             ProcessMemoryTrimService.NotifyActivity("main-window-visible");
