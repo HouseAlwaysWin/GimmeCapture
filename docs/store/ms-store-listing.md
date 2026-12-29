@@ -113,6 +113,10 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   6. 設定頁（展示主題與三語切換）
 - 截圖存到 `docs/store/assets/`（gitignore 不擋 PNG 的話可入 repo 備查）。
 
+## 6.1 Windows App Certification Kit（2026-12-29）
+
+以要上傳的 `.msix` 測試（`appcert test -appxpackagepath`，需系統管理員；先移除已註冊的測試版，先備份其 `LocalState`）：24 項中 22 項通過，必要項目沒有失敗。「封鎖的可執行檔」是選用項目，列的是 .NET、Avalonia 與 llama.cpp 會啟動其他程式的 API；DPI 警告之後已在 `app.manifest` 宣告。對解開後註冊的資料夾測試（`-packagefullname`）會出現工具本身的錯誤，結果不算數。
+
 ## 7. 年齡分級（IARC 問卷）建議答案
 
 全部「否」：無暴力/性/賭博內容、無使用者生成內容分享、無位置分享、無個資蒐集、
