@@ -111,7 +111,9 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   4. 釘選視窗（圖＋影片各一浮在桌面）
   5. 壓縮編輯器（時間軸、裁切）
   6. 設定頁（展示主題與三語切換）
-- 截圖存到 `docs/store/assets/`（gitignore 不擋 PNG 的話可入 repo 備查）。
+- 已完成（英文，1920×1080）：`docs/store/assets/` 的 `01-snip.png`、`02-pin.png`、`03-editor.png`、`04-settings.png`。
+  由 `scripts/draw-store-scene.py` 畫出虛構的桌面，再由 `StoreScreenshotTests` 把程式自己的視窗畫上去，指令寫在該腳本開頭；
+  畫面裡沒有任何人的真實桌面。介面改版後重跑一次再換圖。錄影與翻譯的畫面還沒有。
 
 ## 6.1 Windows App Certification Kit（2026-12-29）
 
