@@ -60,7 +60,7 @@ public partial class MainWindow
 
             vm.ConfirmAction = async (title, message, isOkOnly) =>
             {
-                var mode = isOkOnly ? ConfirmationMode.OkOnly : ConfirmationMode.YesNoCancel;
+                var mode = isOkOnly ? ConfirmationMode.OkOnly : ConfirmationMode.YesNo;
                 var result = await ConfirmationDialog.ShowConfirmation(this, title, message, mode);
                 return result == ConfirmationResult.Yes;
             };

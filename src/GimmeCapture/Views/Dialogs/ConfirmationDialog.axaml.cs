@@ -9,12 +9,11 @@ namespace GimmeCapture.Views.Dialogs
     {
         Yes,
         No,
-        Cancel
+        Cancel // closed without an answer
     }
 
     public enum ConfirmationMode
     {
-        YesNoCancel,
         YesNo,
         OkOnly
     }
@@ -42,7 +41,7 @@ namespace GimmeCapture.Views.Dialogs
         }
 
         public static readonly StyledProperty<ConfirmationMode> ModeProperty =
-            AvaloniaProperty.Register<ConfirmationDialog, ConfirmationMode>(nameof(Mode), defaultValue: ConfirmationMode.YesNoCancel);
+            AvaloniaProperty.Register<ConfirmationDialog, ConfirmationMode>(nameof(Mode), defaultValue: ConfirmationMode.YesNo);
 
         public ConfirmationMode Mode
         {
@@ -57,15 +56,6 @@ namespace GimmeCapture.Views.Dialogs
         {
             get => GetValue(PrimaryButtonTextProperty);
             set => SetValue(PrimaryButtonTextProperty, value);
-        }
-
-        public static readonly StyledProperty<bool> IsExtendedModeProperty =
-            AvaloniaProperty.Register<ConfirmationDialog, bool>(nameof(IsExtendedMode), defaultValue: true);
-
-        public bool IsExtendedMode
-        {
-            get => GetValue(IsExtendedModeProperty);
-            set => SetValue(IsExtendedModeProperty, value);
         }
 
         public static readonly StyledProperty<bool> IsNoVisibleProperty =
@@ -98,21 +88,14 @@ namespace GimmeCapture.Views.Dialogs
             PrimaryButtonText = Mode == ConfirmationMode.OkOnly 
                 ? LocalizationService.Instance["UpdateBtnOk"] 
                 : LocalizationService.Instance["Yes"];
-            IsExtendedMode = Mode == ConfirmationMode.YesNoCancel;
             IsNoVisible = Mode != ConfirmationMode.OkOnly;
-        }
-
-        public static async Task<ConfirmationResult> ShowConfirmation(Window owner)
-        {
-            var loc = LocalizationService.Instance;
-            return await ShowConfirmation(owner, loc["UnsavedTitle"], loc["UnsavedMessage"]);
         }
 
         /// <param name="topmost">
         /// For a dialog the app raises on its own while another app has the foreground: Windows does not let it take the
         /// foreground then, and without this it can open behind that app's window.
         /// </param>
-        public static async Task<ConfirmationResult> ShowConfirmation(Window owner, string title, string message, ConfirmationMode mode = ConfirmationMode.YesNoCancel, WindowStartupLocation? startupLocation = null, bool topmost = false)
+        public static async Task<ConfirmationResult> ShowConfirmation(Window owner, string title, string message, ConfirmationMode mode = ConfirmationMode.YesNo, WindowStartupLocation? startupLocation = null, bool topmost = false)
         {
             var dialog = new ConfirmationDialog
             {
@@ -140,13 +123,6 @@ namespace GimmeCapture.Views.Dialogs
         {
             e.Handled = true;
             Result = ConfirmationResult.No;
-            Close();
-        }
-
-        private void OnCancelClick(object? sender, RoutedEventArgs e)
-        {
-            e.Handled = true;
-            Result = ConfirmationResult.Cancel;
             Close();
         }
 
