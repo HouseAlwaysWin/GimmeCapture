@@ -38,6 +38,9 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   建議 8 GB RAM（AI 模組另需磁碟空間，依模組 5 MB–2.5 GB）
 - Copyright: `© 2026 HouseAlwaysWin — GPL-3.0`（源碼：repo 連結）
 - Website / Support contact: repo 首頁 / repo Issues
+- 是否存取個人資訊：**Yes**（螢幕、麥克風、網路攝影機，只在本機），並填隱私政策 URL
+- Product declarations：勾「generative AI features」（翻譯由語言模型產生；政策 11.16 要求在文案揭露並提供回報方式）；
+  取消「automatic backups to OneDrive」（資料夾裡有擷取歷史）與「record and broadcast clips」（只適用於遊戲）
 
 ## 3. Listing 文案 — en-US
 
@@ -52,6 +55,9 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   >
   > Everything runs on your machine: OCR, translation, background removal and smart selection are
   > local AI modules you download on demand. No account, no telemetry, no uploads.
+  >
+  > Translations are written by a generative AI model running on your PC and can be wrong or inappropriate. Report
+  > such results at https://github.com/HouseAlwaysWin/GimmeCapture/issues
 - **App features**（每條 ≤200 字）:
   1. Region snip that keeps right-click menus, dropdowns and the Start menu open
   2. Screen recording with system/mic audio, webcam PiP, keystroke overlay; MP4/MKV/GIF/WebM/MOV
@@ -80,6 +86,9 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   >
   > 一切都在你的電腦上運作：OCR、翻譯、去背、智慧選取都是依需求下載的本地 AI 模組。
   > 無帳號、無遙測、不上傳。
+  >
+  > 翻譯由在你電腦上執行的生成式 AI 模型產生，內容可能有誤或不當，請到
+  > https://github.com/HouseAlwaysWin/GimmeCapture/issues 回報。
 - **功能條列**: 對照 en-US 第 1–11 條翻譯（1 框選時選單不消失…11 自訂快捷鍵、檔名模板、
   擷取歷史、三種介面語言）。
 - **搜尋關鍵字**: `截圖` / `螢幕錄影` / `螢幕翻譯` / `OCR` / `GIF 錄製` / `影片壓縮` / `釘選`
@@ -97,6 +106,9 @@ GitHub 版和 Store 版是**同一份編譯結果**，Store 版只是包成 MSIX
   >
   > 処理はすべてローカル：OCR・翻訳・背景除去・スマート選択は必要時にダウンロードする
   > ローカル AI モジュールです。アカウント不要、テレメトリなし、アップロードなし。
+  >
+  > 翻訳はお使いの PC 上で動作する生成 AI モデルが作成するため、誤りや不適切な内容を含むことがあります。
+  > 見つけた場合は https://github.com/HouseAlwaysWin/GimmeCapture/issues へご報告ください。
 - **機能条列**: en-US 1–11 を翻訳。
 - **検索キーワード**: `スクリーンショット` / `画面録画` / `画面翻訳` / `OCR` / `GIF` /
   `動画圧縮` / `ピン留め`
